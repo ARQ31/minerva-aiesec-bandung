@@ -1347,6 +1347,8 @@ function pickHeroGreeting(hour) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+const IMAGE_UPLOAD_ENABLED = false;
+
 export default function Home() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -2423,7 +2425,7 @@ export default function Home() {
           <div className={`input-section${isHomeEmpty ? " is-centered" : ""}`}>
             <div className="input-box-wrapper">
               <div className="composer-anchor" ref={composerAnchorRef}>
-                {(attachment || preparingImage) && (
+                {IMAGE_UPLOAD_ENABLED && (attachment || preparingImage) && (
                   <div className="attach-preview">
                     {preparingImage ? (
                       <span className="attach-preparing">Preparing image...</span>
@@ -2536,24 +2538,28 @@ export default function Home() {
 
                 <div className="input-bezel-shell">
                   <div className="input-pill-container">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      hidden
-                      onChange={handlePickImage}
-                    />
+                    {IMAGE_UPLOAD_ENABLED && (
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        hidden
+                        onChange={handlePickImage}
+                      />
+                    )}
                     <div className="composer-tools-group">
-                      <button
-                        type="button"
-                        className="btn-attach"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isBusy || preparingImage}
-                        title="Attach design for review"
-                        aria-label="Attach design image"
-                      >
-                        <ImageSquare size={19} weight="regular" />
-                      </button>
+                      {IMAGE_UPLOAD_ENABLED && (
+                        <button
+                          type="button"
+                          className="btn-attach"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={isBusy || preparingImage}
+                          title="Attach design for review"
+                          aria-label="Attach design image"
+                        >
+                          <ImageSquare size={19} weight="regular" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         className={`btn-quick-ask${showQuickAsk ? " is-active" : ""}`}
