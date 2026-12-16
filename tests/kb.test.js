@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { chunkPages, cleanText, needsOcr, CHUNK_TARGET } from "../lib/kb/chunk.js";
 import { shorten, toPgVector, embedTexts, getEmbedConfig, EMBED_DIMS } from "../lib/kb/embed.js";
 import { createSupabaseRetriever } from "../lib/agent/retrievers/supabase";
+import { createLocalRetriever } from "../lib/agent/retrievers/local";
 import { getRetriever } from "../lib/agent/retrievers";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -96,5 +97,53 @@ describe("supabase retriever", () => {
     expect(getRetriever({ ...env, RETRIEVER: "supabase" }).name).toBe("supabase");
     expect(getRetriever(env).name).toBe("local");
     expect(getRetriever({ ...env, RETRIEVER: "supabase", AGENT_LLM_API_KEY: "" }).name).toBe("local");
+  });
+
+  it("expands LnP aliases in query_text and falls back to Supabase FTS when embeddings return 422", async () => {
+    const fetchMock = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("/embeddings")) {
+        return new Response(JSON.stringify({ error: { message: "ExceededBudget" } }), { status: 422 });
+      }
+      if (u.includes("/rest/v1/kb_chunks")) {
+        return new Response(
+          JSON.stringify([
+            {
+              page: 23,
+              content: "OB and L&P Color. Loud & Proud Main HEX #0B5394 Secondary HEX #CC0000.",
+              kb_documents: { name: "Parahyangan Essence AIESEC in Bandung [Version 24.1]" },
+            },
+          ])
+        );
+      }
+      return new Response("[]");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const r = createSupabaseRetriever({
+      url: "https://p.supabase.co",
+      serviceKey: "sb_secret_x",
+      embedCfg: { baseUrl: "http://gw", apiKey: "k", model: "m" },
+    });
+    const res = await r.search("color palette LnP?", { limit: 6 });
+    expect(res.some((x) => x.text.includes("#0B5394") && x.text.includes("#CC0000"))).toBe(true);
+    const ftsCall = fetchMock.mock.calls.find(([u]) => String(u).includes("/rest/v1/kb_chunks"));
+    expect(ftsCall).toBeDefined();
+    expect(decodeURIComponent(String(ftsCall[0]))).toContain("loud");
+  });
+});
+
+describe("local retriever coverage", () => {
+  it("finds Bandung local palettes (LnP / L&P / Loud & Proud) and AIDN initiative gradients", async () => {
+    const local = createLocalRetriever();
+    const lnpHits = await local.search("color palette LnP", { limit: 5 });
+    expect(lnpHits.some((h) => h.text.includes("Loud & Proud") && h.text.includes("#0B5394") && h.text.includes("#CC0000"))).toBe(true);
+
+    const ampHits = await local.search("warna L&P bandung", { limit: 5 });
+    expect(ampHits.some((h) => h.text.includes("#0B5394"))).toBe(true);
+
+    const aflHits = await local.search("gradient warna AFL", { limit: 5 });
+    expect(aflHits.some((h) => h.text.includes("#FFC602") && h.text.includes("#FFAB40"))).toBe(true);
   });
 });
