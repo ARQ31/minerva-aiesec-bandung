@@ -15,6 +15,8 @@ import { AdminDashboard } from "../components/admin-dashboard.jsx";
 import { InfoTip, INFO_TIP_HOVER_DELAY_MS } from "../components/info-tip.jsx";
 import { ActionButton } from "../components/action-button.jsx";
 import { PortalSkeleton } from "../components/portal-skeleton.jsx";
+import LogoRules from "../components/logo-rules.jsx";
+import { BrandKitDeckSlider } from "../components/brandkit-slider.jsx";
 
 describe("Portal UI SSR rendering contracts", () => {
   it("PortalShell renders centered is-gate when unauthenticated and account pill when signed in", () => {
@@ -247,5 +249,39 @@ describe("Portal UI SSR rendering contracts", () => {
     expect(chatPage).toContain("status-tag");
     expect(chatPage).not.toContain("status-indicator");
     expect(chatPage).not.toContain("brand-avatar");
+  });
+
+  it("BrandKitDeckSlider and LogoRules render 3-slide palette deck and separated Do's/Don'ts card carousel", () => {
+    const deckHtml = renderToStaticMarkup(
+      React.createElement(BrandKitDeckSlider, {
+        ariaLabel: "Official AIESEC color palettes",
+        slides: [
+          { id: "core-hex", label: "Core HEX", count: 10, render: () => React.createElement("div", null, "Slide 1 Core") },
+          { id: "aidn-initiatives", label: "AIDN Initiatives", count: 5, render: () => React.createElement("div", null, "Slide 2 AIDN") },
+          { id: "bandung-local", label: "Bandung Local", count: 2, render: () => React.createElement("div", null, "Slide 3 Bandung") },
+        ],
+      })
+    );
+    expect(deckHtml).toContain("bk-slider-tabs");
+    expect(deckHtml).toContain("Core HEX");
+    expect(deckHtml).toContain("AIDN Initiatives");
+    expect(deckHtml).toContain("Bandung Local");
+    expect(deckHtml).toContain("1 / 3");
+    expect(deckHtml).toContain("Slide 1 Core");
+    expect(deckHtml).toContain('aria-hidden="true"');
+
+    const rulesHtml = renderToStaticMarkup(React.createElement(LogoRules));
+    expect(rulesHtml).toContain("The AIESEC Logo");
+    expect(rulesHtml).toContain("The AIESEC Human");
+    expect(rulesHtml).toContain("Do&#x27;s (3)");
+    expect(rulesHtml).toContain("Don&#x27;ts (8)");
+    expect(rulesHtml).toContain("bk-card-strip");
+    expect(rulesHtml).toContain("logo-rule-card do");
+    expect(rulesHtml).not.toContain("logo-rule-card dont");
+
+    const brandKitSrc = fs.readFileSync(path.resolve("app/brand-kit/page.js"), "utf8");
+    expect(brandKitSrc).toContain("BrandKitDeckSlider");
+    expect(brandKitSrc).toContain("brandkit-secondary-colors");
+    expect(brandKitSrc).toContain("<LogoRules />");
   });
 });

@@ -7,7 +7,6 @@ export function PortalDockHeader({ children }) {
   return (
     <header className={`app-header portal-dock ${islandClassName}`} {...islandProps}>
       {children}
-      <span className="island-condensed-dot" aria-hidden="true" />
     </header>
   );
 }

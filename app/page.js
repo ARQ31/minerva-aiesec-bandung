@@ -21,16 +21,9 @@ import {
   ImageSquare,
   X as XIcon,
   Palette,
-  ClockCounterClockwise,
-  Plus,
   CheckSquare,
   Moon,
   Sun,
-  SignIn,
-  SignOut,
-  Users,
-  ChartBar,
-  ArrowUpRight,
 } from "@phosphor-icons/react";
 const DesignReviewWidget = dynamic(
   () => import("../components/phase3-widgets.jsx").then((m) => m.DesignReviewWidget),
@@ -609,19 +602,24 @@ function ColorSwatchWidget({ data }) {
             <div
               key={idx}
               className={`color-swatch-card ${isSelected ? "active" : ""}`}
-              onClick={() => setSelectedIdx(idx)}
-              role="button"
-              tabIndex={0}
-              title={`Select ${c.name} for contrast simulator`}
             >
-              <div
-                className="color-swatch-preview-tile"
-                style={{ backgroundColor: c.hex }}
+              <button
+                type="button"
+                className="color-swatch-select"
+                onClick={() => setSelectedIdx(idx)}
+                aria-pressed={isSelected}
+                aria-label={`Select ${c.name} (${c.hex}) for contrast simulator`}
+                title={`Select ${c.name} for contrast simulator`}
               >
-                <span className="color-tag-pill">{c.tag}</span>
-              </div>
-              <div className="color-card-info">
+                <span
+                  className="color-swatch-preview-tile"
+                  style={{ backgroundColor: c.hex }}
+                >
+                  <span className="color-tag-pill">{c.tag}</span>
+                </span>
                 <span className="color-card-name">{c.name}</span>
+              </button>
+              <div className="color-card-info color-swatch-footer">
                 <div className="color-card-hex-row">
                   <span className="color-card-hex-code">{c.hex}</span>
                   <button
@@ -1184,7 +1182,7 @@ function AgentSteps({ steps, live = false }) {
   return (
     <details className="agent-steps">
       <summary>
-        <Sparkle size={12} weight="fill" aria-hidden="true" /> {steps.length} Minerva steps
+        <CheckSquare size={12} weight="bold" aria-hidden="true" /> {steps.length} Minerva steps
       </summary>
       {list}
     </details>
@@ -2134,24 +2132,20 @@ export default function Home() {
         <div className="header-actions">
           <nav className="island-nav-group" aria-label="Main navigation">
             <Link href="/brand-kit" className="island-nav-link" aria-label="Brand Kit" title="Brand Kit">
-              <Palette size={15} weight="regular" aria-hidden="true" />
               <span>Brand Kit</span>
             </Link>
             {viewer.authenticated && viewer.isNewie && (
               <Link href="/cta" className="island-nav-link" aria-label="CTA" title="CTA">
-                <CheckSquare size={15} weight="regular" aria-hidden="true" />
                 <span>CTA</span>
               </Link>
             )}
             {viewer.authenticated && viewer.isMentor && (
               <Link href="/mentor" className="island-nav-link" aria-label="Mentor Portal" title="Mentor">
-                <Users size={15} weight="regular" aria-hidden="true" />
                 <span>Mentor</span>
               </Link>
             )}
             {viewer.authenticated && viewer.isAdmin && (
               <Link href="/admin" className="island-nav-link" aria-label="Admin Portal" title="Admin">
-                <ChartBar size={15} weight="regular" aria-hidden="true" />
                 <span>Admin</span>
               </Link>
             )}
@@ -2165,7 +2159,6 @@ export default function Home() {
               aria-label="Open conversation history"
               title="Open conversation history"
             >
-              <ClockCounterClockwise size={16} weight="regular" aria-hidden="true" />
               <span>History</span>
             </button>
 
@@ -2177,7 +2170,6 @@ export default function Home() {
                 aria-label="Start a new chat"
                 title="Start a new chat"
               >
-                <Plus size={16} weight="bold" aria-hidden="true" />
                 <span>New Chat</span>
               </button>
             )}
@@ -2204,7 +2196,6 @@ export default function Home() {
                 aria-label="Sign out"
                 title="Sign out"
               >
-                <SignOut size={15} weight="regular" aria-hidden="true" />
                 <span>Sign Out</span>
               </button>
             ) : (
@@ -2213,13 +2204,11 @@ export default function Home() {
                 className="island-cta-btn"
                 onClick={() => window.location.assign("/api/auth/login?next=/")}
               >
-                <SignIn size={15} weight="bold" aria-hidden="true" />
                 <span>Sign In</span>
               </button>
             )}
           </div>
         </div>
-        <span className="island-condensed-dot" aria-hidden="true" />
       </header>
 
       <HistoryDrawer
@@ -2456,8 +2445,8 @@ export default function Home() {
                     <div className="quick-ask-head">
                       <span className="quick-ask-label">
                         {filterQuery
-                          ? `QUICK ASK · ${flatQuickAskItems.length} ${flatQuickAskItems.length === 1 ? "MATCH" : "MATCHES"}`
-                          : "QUICK ASK"}
+                          ? `Quick Ask · ${flatQuickAskItems.length} ${flatQuickAskItems.length === 1 ? "match" : "matches"}`
+                          : "Quick Ask"}
                       </span>
                       <button
                         type="button"
@@ -2492,7 +2481,6 @@ export default function Home() {
                           </span>
                           <span className="quick-ask-option-meta">
                             {item.category && <span className="quick-ask-option-cat">{item.category}</span>}
-                            <ArrowUpRight size={14} weight="bold" className="quick-ask-option-arrow" aria-hidden="true" />
                           </span>
                         </button>
                       ))}
@@ -2520,7 +2508,6 @@ export default function Home() {
                                 </span>
                                 <span className="quick-ask-option-meta">
                                   {item.category && <span className="quick-ask-option-cat">{item.category}</span>}
-                                  <ArrowUpRight size={14} weight="bold" className="quick-ask-option-arrow" aria-hidden="true" />
                                 </span>
                               </button>
                             );
@@ -2631,7 +2618,7 @@ export default function Home() {
       {/* Floating Toast Notification */}
       {toast && (
         <div className="toast-notice" id="app-toast" role="status">
-          <Sparkle size={15} weight="fill" color="var(--brand-daffodil)" aria-hidden="true" />
+          <CheckCircle size={15} weight="fill" color="var(--brand-mint, #0d9473)" aria-hidden="true" />
           <span>{toast}</span>
         </div>
       )}

@@ -5,16 +5,12 @@ import Link from "next/link";
 import {
   Copy,
   Check,
-  Sparkle,
-  ChatCircleText,
-  Palette,
   Moon,
   Sun,
   ShieldCheck,
   BookOpen,
   Users,
   CheckCircle,
-  ArrowUpRight,
 } from "@phosphor-icons/react";
 import {
   BRAND_COLORS,
@@ -26,6 +22,7 @@ import {
 import { MinervaWordmark } from "@/components/minerva-logo";
 import { SupergraphicBackdrop } from "@/components/supergraphic-backdrop";
 import LogoRules from "@/components/logo-rules";
+import { BrandKitDeckSlider } from "@/components/brandkit-slider";
 import { useTheme } from "@/lib/use-theme";
 import { useIslandCondense } from "@/lib/use-island-condense";
 
@@ -80,11 +77,9 @@ export default function BrandKitPage() {
         <div className="header-actions">
           <nav className="island-nav-group" aria-label="Brand Kit navigation">
             <Link href="/" className="island-nav-link" aria-label="Chat Minerva" title="Chat Minerva">
-              <ChatCircleText size={15} weight="regular" aria-hidden="true" />
               <span>Chat Minerva</span>
             </Link>
             <Link href="/brand-kit" className="island-nav-link is-active" aria-current="page" aria-label="Brand Kit" title="Brand Kit">
-              <Palette size={15} weight="bold" aria-hidden="true" />
               <span>Brand Kit</span>
             </Link>
           </nav>
@@ -105,7 +100,6 @@ export default function BrandKitPage() {
             </button>
           </div>
         </div>
-        <span className="island-condensed-dot" aria-hidden="true" />
       </header>
 
       {/* Main Content Area */}
@@ -126,9 +120,6 @@ export default function BrandKitPage() {
               <div className="mb-hero-ctas">
                 <a href="#color-palette" className="mb-btn-coral">
                   <span>View Color Palette</span>
-                  <span className="mb-btn-coral-circle" aria-hidden="true">
-                    <ArrowUpRight size={15} weight="bold" />
-                  </span>
                 </a>
                 <a href="#logo-rules" className="mb-btn-royal">
                   <ShieldCheck size={16} weight="bold" aria-hidden="true" />
@@ -142,16 +133,16 @@ export default function BrandKitPage() {
           <section className="bk-deck-grid" aria-label="Typography Specimen and Contrast Standards">
             <article className="bk-specimen-tile">
               <div>
-                <span className="mb-spec-chip">OFFICIAL TYPOGRAPHY</span>
-                <div className="bk-specimen-big" style={{ marginTop: "14px" }}>
+                <span className="mb-swatches-italic">Official Typography</span>
+                <div className="bk-specimen-big" style={{ marginTop: "10px" }}>
                   <span className="bk-specimen-lato">Lato</span>
                   <span className="bk-specimen-raleway">Raleway</span>
                 </div>
               </div>
               <div className="bk-specimen-scale">
-                <div><strong>Lato (Primary Brand Font)</strong> — Body copy &amp; organizational text; <em>Lato Light</em> is mandatory for sub-messages (Brand Policy 6.6.2)</div>
-                <div><strong style={{ fontFamily: "var(--font-raleway)" }}>Raleway (Programs Font)</strong> — Official programs font &amp; AIESEC in Bandung main titles (Parahyangan Essence p. 7-8)</div>
-                <div><strong>Local Accents (Bandung)</strong> — <em>LT Staircase</em> (EwA) &amp; <em>Caveat</em> (ELD). Max 1 secondary font per design (AIDN 2025 slide 8)</div>
+                <div><strong>Lato (Primary Brand Font)</strong>: Body copy &amp; organizational text; <em>Lato Light</em> is mandatory for sub-messages (Brand Policy 6.6.2)</div>
+                <div><strong style={{ fontFamily: "var(--font-raleway)" }}>Raleway (Programs Font)</strong>: Official programs font &amp; AIESEC in Bandung main titles (Parahyangan Essence p. 7-8)</div>
+                <div><strong>Local Accents (Bandung)</strong>: <em>LT Staircase</em> (EwA) &amp; <em>Caveat</em> (ELD). Max 1 secondary font per design (AIDN 2025 slide 8)</div>
               </div>
             </article>
 
@@ -205,141 +196,171 @@ export default function BrandKitPage() {
                 <span className="mb-swatches-italic">Official Color Palette</span>
                 <h2 className="section-heading">AIESEC HEX Codes &amp; Contrast Guide</h2>
                 <p className="section-subheading">
-                  All 10 official AIESEC BlueBook 2022 / AIDN 2025 colors. Click any card to copy its HEX code.
+                  Slide between BlueBook / AIDN 2025 core colors, EwA gradients, and AIESEC in Bandung standards. Click any card to copy its HEX code.
                 </p>
               </div>
             </div>
 
-            <div className="brandkit-color-grid">
-              {BRAND_COLORS.map((color, idx) => {
-                const bestRating =
-                  color.contrastRating?.best === "black"
-                    ? color.contrastRating?.black
-                    : color.contrastRating?.white;
-                return (
-                  <div
-                    key={idx}
-                    className="color-card"
-                    onClick={() => copyToClipboard(color.hex)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        copyToClipboard(color.hex);
-                      }
-                    }}
-                    title={`Click to copy ${color.hex}`}
-                  >
-                    <div
-                      className="color-card-preview"
-                      style={{ backgroundColor: color.hex }}
-                    >
-                      <span className="color-tag-badge">{color.tag}</span>
-                      <span className="color-copy-btn">
-                        {copiedHex === color.hex ? (
-                          <>
-                            <Check size={14} weight="bold" aria-hidden="true" /> Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={14} weight="regular" aria-hidden="true" /> Copy HEX
-                          </>
-                        )}
-                      </span>
-                    </div>
-                    <div className="color-card-info">
-                      <h3 className="color-name">{color.name}</h3>
-                      <div className="color-meta-row">
-                        <code className="color-hex-tag">{color.hex}</code>
-                        <span className="color-rgb-tag">RGB({color.rgb})</span>
-                        {bestRating && (
-                          <span className="wcag-pill is-aa">{bestRating}</span>
-                        )}
-                      </div>
-                      <p className="color-desc">{color.description}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <BrandKitDeckSlider
+              ariaLabel="Official AIESEC color palettes"
+              slides={[
+                {
+                  id: "core-hex",
+                  label: "Core HEX",
+                  count: BRAND_COLORS.length,
+                  render: () => {
+                    const renderColorCard = (color, key) => {
+                      const bestRating =
+                        color.contrastRating?.best === "black"
+                          ? color.contrastRating?.black
+                          : color.contrastRating?.white;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className="color-card"
+                          onClick={() => copyToClipboard(color.hex)}
+                          title={`Click to copy ${color.hex}`}
+                        >
+                          <span
+                            className="color-card-preview"
+                            style={{ backgroundColor: color.hex }}
+                          >
+                            <span className="color-tag-badge">{color.tag}</span>
+                            <span className="color-copy-btn">
+                              {copiedHex === color.hex ? (
+                                <>
+                                  <Check size={14} weight="bold" aria-hidden="true" /> Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={14} weight="regular" aria-hidden="true" /> Copy HEX
+                                </>
+                              )}
+                            </span>
+                          </span>
+                          <span className="color-card-info">
+                            <span className="color-name">{color.name}</span>
+                            <span className="color-meta-row">
+                              <code className="color-hex-tag">{color.hex}</code>
+                              <span className="color-rgb-tag">RGB({color.rgb})</span>
+                              {bestRating && (
+                                <span className="wcag-pill is-aa">{bestRating}</span>
+                              )}
+                            </span>
+                            <span className="color-desc">{color.description}</span>
+                          </span>
+                        </button>
+                      );
+                    };
 
-            <div className="bk-subpalette-block">
-              <div className="bk-subpalette-header">
-                <h3 className="bk-subpalette-title">AIDN Initiatives Gradient Palettes</h3>
-                <p className="bk-subpalette-desc">Official gradient pairs for AIESEC in Indonesia EwA initiatives (AIDN Brand Guidelines 2025, slide 7).</p>
-              </div>
-              <div className="bk-initiatives-grid">
-                {AIDN_INITIATIVE_COLORS.map((item) => {
-                  const pair = `${item.from} -> ${item.to}`;
-                  return (
-                    <div
-                      key={item.name}
-                      className="bk-gradient-card"
-                      onClick={() => copyToClipboard(pair)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          copyToClipboard(pair);
-                        }
-                      }}
-                      title={`Click to copy ${pair}`}
-                    >
-                      <div
-                        className="bk-gradient-bar"
-                        style={{ background: `linear-gradient(90deg, ${item.from} 0%, ${item.to} 100%)` }}
-                      >
-                        <span className="color-tag-badge">{item.category}</span>
+                    return (
+                      <div className="bk-palette-panel">
+                        <div className="brandkit-color-grid">
+                          {renderColorCard(BRAND_COLORS[0], 0)}
+                          <div className="brandkit-secondary-colors">
+                            {BRAND_COLORS.slice(1).map((color, idx) =>
+                              renderColorCard(color, idx + 1)
+                            )}
+                          </div>
+                        </div>
+                        <p className="bk-mobile-swipe-hint">
+                          Swipe horizontally to browse all {BRAND_COLORS.length - 1} secondary swatches.
+                        </p>
                       </div>
-                      <div className="bk-gradient-meta">
-                        <strong className="bk-gradient-name">{item.name}</strong>
-                        <code className="color-hex-tag">{copiedHex === pair ? "Copied" : pair}</code>
+                    );
+                  },
+                },
+                {
+                  id: "aidn-initiatives",
+                  label: "AIDN Initiatives",
+                  count: AIDN_INITIATIVE_COLORS.length,
+                  render: () => (
+                    <div className="bk-palette-panel">
+                      <div className="bk-subpalette-header">
+                        <h3 className="bk-subpalette-title">AIDN Initiatives Gradient Palettes</h3>
+                        <p className="bk-subpalette-desc">
+                          Official gradient pairs for AIESEC in Indonesia EwA initiatives (AIDN Brand Guidelines 2025, slide 7).
+                        </p>
+                      </div>
+                      <div className="bk-initiatives-grid">
+                        {AIDN_INITIATIVE_COLORS.map((item) => {
+                          const pair = `${item.from} -> ${item.to}`;
+                          return (
+                            <button
+                              key={item.name}
+                              type="button"
+                              className="bk-gradient-card"
+                              onClick={() => copyToClipboard(pair)}
+                              title={`Click to copy ${pair}`}
+                            >
+                              <span
+                                className="bk-gradient-bar"
+                                style={{
+                                  background: `linear-gradient(90deg, ${item.from} 0%, ${item.to} 100%)`,
+                                }}
+                              >
+                                <span className="color-tag-badge">{item.category}</span>
+                              </span>
+                              <span className="bk-gradient-meta">
+                                <strong className="bk-gradient-name">{item.name}</strong>
+                                <code className="color-hex-tag">
+                                  {copiedHex === pair ? "Copied" : pair}
+                                </code>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="bk-mobile-swipe-hint">
+                        Swipe horizontally to browse all {AIDN_INITIATIVE_COLORS.length} initiative gradients.
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  id: "bandung-local",
+                  label: "Bandung Local",
+                  count: BANDUNG_LOCAL_COLORS.length,
+                  render: () => (
+                    <div className="bk-palette-panel">
+                      <div className="bk-subpalette-header">
+                        <h3 className="bk-subpalette-title">AIESEC in Bandung Local Color Standards</h3>
+                        <p className="bk-subpalette-desc">
+                          Entity-level pairs from Parahyangan Essence v24.1 (p. 23).
+                        </p>
+                      </div>
+                      <div className="bk-local-grid">
+                        {BANDUNG_LOCAL_COLORS.map((item) => {
+                          const pair = `${item.primary} / ${item.secondary}`;
+                          return (
+                            <button
+                              key={item.name}
+                              type="button"
+                              className="bk-gradient-card"
+                              onClick={() => copyToClipboard(pair)}
+                              title={`Click to copy ${pair}`}
+                            >
+                              <span className="bk-local-swatch-pair">
+                                <span style={{ backgroundColor: item.primary }} />
+                                <span style={{ backgroundColor: item.secondary }} />
+                              </span>
+                              <span className="bk-gradient-meta">
+                                <strong className="bk-gradient-name">{item.name}</strong>
+                                <code className="color-hex-tag">
+                                  {copiedHex === pair ? "Copied" : pair}
+                                </code>
+                                <span className="color-desc">{item.note}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="bk-subpalette-block">
-              <div className="bk-subpalette-header">
-                <h3 className="bk-subpalette-title">AIESEC in Bandung Local Color Standards</h3>
-                <p className="bk-subpalette-desc">Entity-level pairs from Parahyangan Essence v24.1 (p. 23).</p>
-              </div>
-              <div className="bk-local-grid">
-                {BANDUNG_LOCAL_COLORS.map((item) => {
-                  const pair = `${item.primary} / ${item.secondary}`;
-                  return (
-                    <div
-                      key={item.name}
-                      className="bk-gradient-card"
-                      onClick={() => copyToClipboard(pair)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          copyToClipboard(pair);
-                        }
-                      }}
-                      title={`Click to copy ${pair}`}
-                    >
-                      <div className="bk-local-swatch-pair">
-                        <span style={{ backgroundColor: item.primary }} />
-                        <span style={{ backgroundColor: item.secondary }} />
-                      </div>
-                      <div className="bk-gradient-meta">
-                        <strong className="bk-gradient-name">{item.name}</strong>
-                        <code className="color-hex-tag">{copiedHex === pair ? "Copied" : pair}</code>
-                        <p className="color-desc">{item.note}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+                  ),
+                },
+              ]}
+            />
           </section>
 
           {/* Section 2: Logo Do's and Don'ts */}
@@ -427,7 +448,7 @@ export default function BrandKitPage() {
       {/* Floating Toast Notification */}
       {toast && (
         <div className="toast-notice" id="app-toast" role="status">
-          <Sparkle size={15} weight="fill" color="var(--brand-daffodil)" aria-hidden="true" />
+          <CheckCircle size={15} weight="fill" color="var(--brand-mint, #0d9473)" aria-hidden="true" />
           <span>{toast}</span>
         </div>
       )}

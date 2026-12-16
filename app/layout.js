@@ -1,4 +1,5 @@
-import { Lato, Raleway, JetBrains_Mono, Instrument_Serif } from "next/font/google";
+import { Lato, JetBrains_Mono, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const lato = Lato({
@@ -8,9 +9,10 @@ const lato = Lato({
   display: "swap",
 });
 
-const raleway = Raleway({
-  weight: ["400", "700", "900"],
-  subsets: ["latin"],
+const raleway = localFont({
+  src: "./fonts/raleway-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-raleway",
   display: "swap",
 });
@@ -31,7 +33,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Minerva · AI Onboarding Buddy & Brand Assistant — AIESEC in Bandung",
+  title: "Minerva · AI Onboarding Buddy & Brand Assistant, AIESEC in Bandung",
   description:
     "Interactive AI Onboarding Buddy for the Brand & Marketing team and members at AIESEC in Bandung. Visual guidelines, HEX color palette, logo rules, and content SOPs.",
   keywords: [

@@ -791,7 +791,7 @@ export function AgentActionWidget({ data, onStateChange, deckNav = null }) {
           </label>
           {editSlides.map((s, idx) => (
             <div key={idx} className="agent-action-field">
-              <span>Slide {idx + 1} — Copywriting &amp; Notes</span>
+              <span>Slide {idx + 1}: Copywriting &amp; Notes</span>
               <textarea
                 rows={2}
                 maxLength={1500}

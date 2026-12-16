@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LOGO_RULE_GROUPS, LOGO_RULES } from "@/lib/logo-rules";
+import { LOGO_RULE_GROUPS, LOGO_RULES } from "../lib/logo-rules";
+import { BrandKitCardCarousel } from "./brandkit-slider.jsx";
 
 export function RuleCard({ rule }) {
   return (
@@ -28,52 +29,74 @@ export function RuleCard({ rule }) {
 
 export default function LogoRules() {
   const [active, setActive] = useState(LOGO_RULE_GROUPS[0].id);
-  const group = LOGO_RULE_GROUPS.find((g) => g.id === active);
-  const rules = LOGO_RULES.filter((r) => r.group === active);
+  const [polarity, setPolarity] = useState("do");
+
+  const group = LOGO_RULE_GROUPS.find((g) => g.id === active) || LOGO_RULE_GROUPS[0];
+  const rules = LOGO_RULES.filter((r) => r.group === group.id);
   const dos = rules.filter((r) => r.type === "do");
   const donts = rules.filter((r) => r.type === "dont");
+  const visibleRules = polarity === "do" ? dos : donts;
 
   return (
     <div className="logo-rules">
-      <div className="logo-rules-switcher" role="tablist" aria-label="Select logo type">
-        {LOGO_RULE_GROUPS.map((g) => (
+      <div className="bk-logo-controls">
+        <div className="logo-rules-switcher" role="tablist" aria-label="Select logo type">
+          {LOGO_RULE_GROUPS.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              aria-selected={active === g.id}
+              className={`logo-rules-tab ${active === g.id ? "active" : ""}`}
+              onClick={() => setActive(g.id)}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bk-polarity-switcher" role="tablist" aria-label="Filter Do's or Don'ts">
           <button
-            key={g.id}
             type="button"
             role="tab"
-            aria-selected={active === g.id}
-            className={`logo-rules-tab ${active === g.id ? "active" : ""}`}
-            onClick={() => setActive(g.id)}
+            aria-selected={polarity === "do"}
+            className={`bk-polarity-tab is-do${polarity === "do" ? " is-active" : ""}`}
+            onClick={() => setPolarity("do")}
           >
-            {g.label}
+            <span className="bk-polarity-dot" aria-hidden="true" />
+            <span>Do&apos;s ({dos.length})</span>
           </button>
-        ))}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={polarity === "dont"}
+            className={`bk-polarity-tab is-dont${polarity === "dont" ? " is-active" : ""}`}
+            onClick={() => setPolarity("dont")}
+          >
+            <span className="bk-polarity-dot" aria-hidden="true" />
+            <span>Don&apos;ts ({donts.length})</span>
+          </button>
+        </div>
       </div>
 
-      <div className="logo-rules-group" key={active}>
-        <div className="logo-rules-head">
-          <h4 className="logo-rules-head-title">Do&apos;s</h4>
-          <span className="logo-rules-head-meta">
-            {dos.length} rules &middot; {group.pages}
-          </span>
-        </div>
-        <div className="logo-rules-grid do-grid">
-          {dos.map((r) => (
-            <RuleCard key={r.id} rule={r} />
-          ))}
-        </div>
-
-        <div className="logo-rules-head">
-          <h4 className="logo-rules-head-title">Don&apos;ts</h4>
-          <span className="logo-rules-head-meta">
-            {donts.length} rules &middot; {group.pages}
-          </span>
-        </div>
-        <div className="logo-rules-grid dont-grid">
-          {donts.map((r) => (
-            <RuleCard key={r.id} rule={r} />
-          ))}
-        </div>
+      <div className="logo-rules-group" key={`${group.id}-${polarity}`}>
+        <BrandKitCardCarousel
+          items={visibleRules}
+          itemKey={(rule) => rule.id}
+          resetKey={`${group.id}-${polarity}`}
+          ariaLabel={`${group.label} ${polarity === "do" ? "Do's" : "Don'ts"} rules`}
+          headerLeft={
+            <div className="logo-rules-head-inline">
+              <h4 className="logo-rules-head-title">
+                {polarity === "do" ? "Do's" : "Don'ts"}
+              </h4>
+              <span className="logo-rules-head-meta">
+                {visibleRules.length} rules &middot; {group.pages}
+              </span>
+            </div>
+          }
+          renderItem={(rule) => <RuleCard rule={rule} />}
+        />
       </div>
     </div>
   );

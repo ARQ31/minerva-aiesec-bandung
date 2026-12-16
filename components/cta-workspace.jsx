@@ -37,7 +37,7 @@ function PreviewList({ previewCtas = [], nowMs }) {
       <div className="cta-preview-banner">
         <Eye size={16} weight="regular" aria-hidden="true" />
         <span>
-          <strong>Mentor Preview Mode</strong> — Showing active CTAs as seen by members. To manage tasks or edit the member roster, go to{" "}
+          <strong>Mentor Preview Mode</strong>: Showing active CTAs as seen by members. To manage tasks or edit the member roster, go to{" "}
           <Link href="/mentor">/mentor</Link>.
         </span>
       </div>
