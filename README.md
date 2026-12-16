@@ -1,8 +1,14 @@
 # Minerva - AIESEC in Bandung Marketing Buddy
 
-Minerva is an AI brand assistant and workflow co-pilot for the Brand & Marketing team of AIESEC in Bandung — supporting team members, mentors, Team Leaders, and admins.
+![AIESEC Blue](https://img.shields.io/badge/AIESEC_in_Bandung-037EF3?style=for-the-badge)
+![Next.js](https://img.shields.io/badge/Next.js_15-0B1526?style=for-the-badge)
+![Knowledge Search](https://img.shields.io/badge/PDF_Search_+_FTS_Backup-0CB9C1?style=for-the-badge)
+![Safety Gate](https://img.shields.io/badge/Confirm_Before_Sending-00C16E?style=for-the-badge)
+![Reminders](https://img.shields.io/badge/Telegram_+_Gmail_+_Calendar-F48924?style=for-the-badge)
 
-It is a Next.js app with a tool-using AI agent: the agent searches the official guideline PDFs, checks colors and copy against brand rules, reviews designs, drafts captions, runs onboarding quizzes, prepares approval requests for the PIC, generates Google Docs Raw Material briefs, and reminds team members of their CTAs on Telegram, Gmail, and Google Calendar.
+Minerva is an AI brand assistant and daily workflow helper for the Brand & Marketing team of AIESEC in Bandung — built for team members, mentors, Team Leaders, and admins.
+
+In plain terms, Minerva reads all official AIESEC guideline books, checks your colors and captions against brand rules, builds interactive color/logo/product cards, drafts Google Docs Raw Material briefs, and keeps everyone on track with Google Calendar sync plus Telegram and Gmail reminders.
 
 ---
 
@@ -24,48 +30,132 @@ It is a Next.js app with a tool-using AI agent: the agent searches the official 
 
 ## What Minerva does
 
+### System Overview: Who Uses What
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 68, "padding": 20}}}%%
+flowchart LR
+  subgraph Roles["Who Uses Minerva"]
+    A("Admins")
+    M("Team Members")
+    L("Mentors & Team Leaders")
+  end
+
+  subgraph Spaces["Where They Go"]
+    Admin("Knowledge & Feedback Panel")
+    Chat("AI Brand Chat, Brand Kit & Tasks")
+    Tasks("Mentor Portal & Team Tracking")
+  end
+
+  subgraph Connected["What Powers It"]
+    Docs("Official Brand PDFs & Learning")
+    Google("Brand Rules & Google Drive")
+    Alerts("Calendar, Telegram & Gmail Alerts")
+  end
+
+  A --> Admin --> Docs
+  M --> Chat --> Google
+  L --> Tasks --> Alerts
+
+  classDef bluePill fill:#037EF3,stroke:#0A369D,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef orangePill fill:#F48924,stroke:#BF6612,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef purplePill fill:#7552CC,stroke:#4C2EA6,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef creamCard fill:#F9F6EE,stroke:#037EF3,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef cyanBox fill:#0CB9C1,stroke:#077A80,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef greenBox fill:#00C16E,stroke:#057A46,stroke-width:2px,color:#0B1526,font-weight:bold
+
+  class M bluePill
+  class L orangePill
+  class A purplePill
+  class Chat,Tasks,Admin creamCard
+  class Docs,Google cyanBox
+  class Alerts greenBox
+
+  style Roles fill:#EFF6FF,stroke:#93C5FD,stroke-width:1.5px,color:#0A369D
+  style Spaces fill:#FFFDF7,stroke:#CBD5E1,stroke-width:1.5px,color:#0B1526
+  style Connected fill:#ECFDF5,stroke:#6EE7B7,stroke-width:1.5px,color:#065F46
+```
+
 **For Brand & Marketing members (chat at `/`)**
-- Frameless centered Home interface with Parahyangan supergraphic backdrop, WIB time-aware casual Indonesian greeting, and an anchored auto-filtering **Quick Ask** popover with role-isolated shortcuts.
-- Answers questions about the brand guidelines (BlueBook 2022, Brand Policy 2025, AIDN Brand Guidelines 2025, Just Real, Parahyangan Essence v24.1) with cited sources.
-- Interactive widgets: 10 official BlueBook/AIDN colors with live WCAG contrast simulator, BlueBook logo clearspace rules, single-tab Product Naming Glossary (`GV`, `GTa`, `GTe`, `Member`, `AFL`, `LV`) with official product color badges, and 3-tier approval workflow.
-- `check_contrast`: real WCAG contrast ratios. `lint_copy`: product naming, AIESEC spelling, Instagram limits.
-- **Design review:** upload a poster (image button) and get a checklist of logo, color, contrast and typography issues.
-- **Caption drafting:** drafts pass a brand check before they are shown, with a copy button and a pre-filled approval template.
-- **Approval request:** prepares the SOP message for the PIC and opens WhatsApp; nothing is sent until the user presses Send.
-- **Google Docs Raw Material (signed-in members, mentors, and admins):** creates formatted AIESEC in Bandung Raw Material docs (`lib/templates/raw-material-template.docx`, converted via Drive v3, with HITL confirmation, Editor access for creator, and Commenter link for the team) and reads/reviews pasted Google Docs links against brand rules.
-- **Onboarding journey:** 4 modules (colors, logo, products, approval) with interactive quizzes; progress in the **History** drawer.
-- **Chat history:** saved in the browser (**History** drawer, **New Chat**); follow-up questions keep context.
-- **CTA page (`/cta`, menu CTA):** tasks from the mentor, mark them done (or request mentor review on Drive-tracked tasks), add extra upload emails under **Google Drive Upload Emails**, and connect Telegram for reminders. With Google Calendar sync on, every CTA also appears in the member's Google Calendar (30-minute block ending at the deadline, with step-by-step instructions).
-- **Brand Kit (`/brand-kit`):** 10 official BlueBook 2022 / AIDN 2025 colors, AIDN Initiatives gradient palettes, Bandung local colors (`Parahyangan Essence v24.1`), official Lato + Raleway typography specimen, BlueBook logo clearspace (`1/7 L, 1 W` / `1/3 L, 1/4 W`) & Do's/Don'ts, 6-product glossary, and 3-tier PIC contacts (TL Brand Management, BSC / NST Brand Manager, LCVP Brand & Marketing).
+- Clean centered Home experience with Parahyangan supergraphic edges, WIB time-aware casual Indonesian greeting, and an auto-filtering **Quick Ask** menu tailored to each role.
+- **Speaks your language:** replies in casual lively Indonesian when you ask in Indonesian (or mixed Indo-English) and in lively English when you ask in English, with a playful escalating roast if you keep repeating the exact same question in one chat.
+- Answers questions from all official guideline books (BlueBook 2022, Brand Policy 2025, AIDN Brand Guidelines 2025, Just Real, Parahyangan Essence v24.1) and always cites the source page.
+- Interactive visual cards: 10 official BlueBook/AIDN colors with a live readability checker, logo spacing rules, single-tab Product Naming Glossary (`GV`, `GTa`, `GTe`, `Member`, `AFL`, `LV`) with official color badges, and 3-tier approval steps.
+- Automatic checks: real text/background readability scores (`check_contrast`) plus caption/product spelling checks (`lint_copy`).
+- **Design review:** backend image review is built in (the upload button in the chat composer is temporarily hidden via `IMAGE_UPLOAD_ENABLED = false` in `app/page.js` to conserve vision tokens).
+- **Caption drafting:** every drafted caption is checked against brand rules before it is shown, complete with a copy button and pre-filled approval message.
+- **Approval request:** drafts the PIC approval message and opens WhatsApp; nothing is sent until you press Send yourself.
+- **Google Docs Raw Material (signed-in users):** creates formatted AIESEC in Bandung Raw Material docs (`lib/templates/raw-material-template.docx`, converted via Drive v3, with confirmation before creating) and reviews pasted Google Docs links against brand rules.
+- **Onboarding journey:** 4 self-paced modules (colors, logo, products, approval) with interactive quizzes; progress is saved in the **History** drawer.
+- **Chat history:** saved privately in your browser (**History** drawer, **New Chat**); keeps up to 12 recent messages (6 turns) for follow-up context.
+- **My Tasks (`/cta`):** view mentor-assigned tasks, mark them done (or submit for mentor review on Drive-tracked tasks), add extra Google Drive upload emails, and connect Telegram for reminders. With Google Calendar sync on, every task also appears on your calendar (30-minute slot ending at the deadline).
+- **Brand Kit (`/brand-kit`):** one-click copy for all 10 BlueBook/AIDN colors, AIDN initiative gradients, Bandung local pairs (`Organizational Branding` & `Loud & Proud / LnP` from `Parahyangan Essence v24.1`), Lato + Raleway font specimen, logo clearspace (`1/7 L, 1 W` / `1/3 L, 1/4 W`) & Do's/Don'ts, product glossary, and 3-tier PIC contacts.
 
 **For mentors (`/mentor`, `/mentor/digest`, and Chat)**:
-- **Human-in-the-Loop (HITL) Action Agent:** mentors can command Minerva directly in natural language (e.g., *"Create a Review Booklet CTA for Zabalata due Friday 17:00"* or *"Remind members with open CTAs"*). Minerva drafts the action and presents an interactive **Confirmation Widget** in chat. No database write or notification is fired until the mentor reviews and clicks **Confirm** (or **Cancel**).
-- Web portal at `/mentor`: register members, manage CTAs with deadlines, track Drive rawmat/output completion status, and send reminders.
-- **Weekly Email Digest (`/mentor` & `/mentor/digest`):** automated Sunday 19:00 WIB progress summary with per-mentor opt-out toggle and one-click preview (**Send preview to me**).
+- **Ask-First Action Assistant:** tell Minerva in plain words what you need (for example, *"Create a Review Booklet CTA for Zabalata due Friday 17:00"* or *"Remind members with open CTAs"*). Minerva prepares a preview card first — nothing is saved or sent until you click **Confirm**.
+- Web portal at `/mentor`: register team members, create and edit tasks with deadlines, check Google Drive raw material/output progress, and send manual nudges.
+- **Weekly Email Digest (`/mentor` & `/mentor/digest`):** automatic Sunday 19:00 WIB summary email with an opt-out toggle and one-click preview (**Send preview to me**).
 
-**For admins (`/admin`)**: questions per day, fallback rate, feedback (thumbs up/down with comments), most asked and downvoted questions, CSV export (**Export CSV**), Knowledge Base PDF uploads, and Self-Learning correction review.
+**For admins (`/admin`)**: daily question volume, fallback rate, thumbs up/down feedback with comments, CSV export (**Export CSV**), Knowledge Base PDF uploads, and Self-Learning correction review.
 
 ---
 
 ## How it works
 
-```text
-Browser ── /api/chat ──► Minerva agent (lib/agent)
-                          1. Pre-search: knowledge base search for the question
-                          2. LLM (OpenAI-compatible API, e.g. Flaz) answers,
-                             calling tools when needed (contrast, widgets, quiz, ...)
-                          3. Answer streams back with steps, widget and sources
-                          └─ if the agent fails: built-in engine answers (lib/chat-engine.js)
+### How Minerva Answers Your Question
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 32, "rankSpacing": 52, "padding": 18}}}%%
+flowchart TD
+  Ask(["You ask a question in Indonesian or English"]) --> Lookup["Search Official AIESEC Guidelines"]
+
+  subgraph Layers["3-Step Answer Safety Net"]
+    direction LR
+    S1[("1. Smart Search in Uploaded PDFs")] --> S2[("2. Exact Keyword Backup")] --> S3[("3. Built-in Brand & Bandung Palettes")]
+  end
+
+  Lookup --> Layers
+  Layers --> Style["Match your language & check repeat count"]
+  Style --> Helper["Run Brand Checkers"]
+
+  subgraph Checkers["Automatic Checks"]
+    direction LR
+    C1("Text Readability Check")
+    C2("Caption & Product Name Check")
+    C3("Interactive Brand Cards")
+  end
+
+  Helper --> Checkers
+  Checkers --> Reply(["Show clear answer + official page sources"])
+  Helper -. "If AI service is busy" .-> Backup("Built-in Offline Answer Engine")
+  Backup -.-> Reply
+
+  classDef blueNode fill:#037EF3,stroke:#0A369D,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef cyanLayer fill:#0CB9C1,stroke:#077A80,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef purpleAI fill:#7552CC,stroke:#4C2EA6,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef orangeTool fill:#F48924,stroke:#BF6612,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef greenDone fill:#00C16E,stroke:#057A46,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef coralAlert fill:#F85A40,stroke:#B82E18,stroke-width:2px,color:#FFFFFF,font-weight:bold
+
+  class Ask,Lookup blueNode
+  class S1,S2,S3 cyanLayer
+  class Style,Helper purpleAI
+  class C1,C2,C3 orangeTool
+  class Reply greenDone
+  class Backup coralAlert
+
+  style Layers fill:#ECFEFF,stroke:#22D3EE,stroke-width:1.5px,color:#0E7490
+  style Checkers fill:#FFF7ED,stroke:#FDBA74,stroke-width:1.5px,color:#9A3412
 ```
 
-- **Knowledge base:** the PDFs in `Source Database` are split into ~1,000-character chunks, embedded with `gemini/gemini-embedding-001`, and stored in **Supabase (pgvector)**. Search is hybrid: meaning (vectors) plus exact words (full-text), so Indonesian questions find English guideline text and exact terms like "GTa" or "#037EF3" still match.
-- **Speed:** the server searches the knowledge base *before* the first LLM call and gives the model the top 10 results, so most answers need a single LLM call (about 7–12 s).
-- **Verified data:** colors, product names, logo rules and the approval flow live in `lib/brand-data.js` and `lib/logo-rules.js`. Widgets, quizzes and the copy linter use only this data, so they never depend on what the model "remembers".
+- **3-layer knowledge safety net:** PDFs are split into ~1,000-character sections and stored in **Supabase**. Minerva searches by meaning + exact words first; if the embedding service is ever busy, it automatically falls back to direct **Supabase Full-Text Search** merged with built-in local brand data (including Bandung `Loud & Proud / LnP` and AIDN initiative palettes) so it never goes blank.
+- **Fast replies:** Minerva looks up the top 10 guideline matches *before* calling the AI model, so most questions finish in a single round.
+- **Verified facts:** official colors, product names, logo rules, and approval steps live in `lib/brand-data.js` and `lib/logo-rules.js`. Widgets, quizzes, and caption checks always read this verified data instead of guessing.
 - **Where data is stored:**
 
   | Data | Where |
   | :--- | :--- |
-  | Chat history, onboarding progress | The user's browser (`localStorage`), never on the server. Chats unused for 30 days are deleted |
+  | Chat history (up to 12 recent turns sent for context), onboarding progress | The user's browser (`localStorage`), never on the server. Chats unused for 30 days are deleted |
   | Anonymous chat logs + feedback (for `/admin`) | Supabase (`supabase/schema.sql`) |
   | Members, CTAs, Telegram links, digest prefs | Supabase (`supabase/schema-cta.sql`) |
   | Guideline knowledge (PDF chunks) | Supabase (`supabase/schema-kb.sql`, `supabase/schema-kb-upload.sql`) |
@@ -76,14 +166,63 @@ Browser ── /api/chat ──► Minerva agent (lib/agent)
 - **Core brand & onboarding:** `search_guidelines`, `show_widget`, `check_contrast`, `lint_copy`, `get_onboarding_progress`, `start_quiz`, `review_design`, `get_content_brief`, `save_draft`, `prepare_approval_request`, `list_drive_folder`
 - **Role-gated workspace & HITL:** `get_my_ctas`, `propose_update_my_cta`, `get_mentor_workspace`, `check_cta_progress`, `propose_create_cta`, `propose_nudge_cta`, `propose_create_raw_material`, `read_raw_material_doc`
 
-### Human-in-the-Loop (HITL) Action Architecture
+### Human-in-the-Loop (HITL) Safety Confirmation
 
-Minerva does not autonomously write to the database, create Google Docs, or dispatch external notifications without explicit human confirmation. When a signed-in user asks Minerva to create/update a CTA, send reminders, or generate a Raw Material doc:
+Minerva never edits tasks, creates Google Docs, or sends Telegram/Gmail messages on its own. Every real-world action stops at a preview card first so a human stays in control.
 
-1. **Agent Tool Call:** The LLM parses the natural-language command and calls the matching `propose_*` tool with validated parameters (e.g., CTA title, member recipient IDs, deadline in WIB, instructions, notification channel, or slide-by-slide brief).
-2. **HMAC-SHA256 Action Token:** The server signs the action payload into a tamper-proof cryptographic token (`lib/agent/action-token.js`) with a 15-minute expiration time.
-3. **Interactive Widget:** Minerva renders the `AgentActionWidget` carousel directly in the chat stream so users can inspect recipients, deadline, instructions, channel options, or document outline.
-4. **Execution Gate:** Only when the user clicks **Confirm** is a `POST /api/agent/action` sent. The server verifies the token signature, actor, and expiration, executes the database/Drive/Docs action, and dispatches the notification (Gmail / Telegram). Clicking **Cancel** discards the pending action safely without side effects.
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+flowchart TD
+  Req(["1. You ask Minerva to create a task, send a reminder, or make a Google Doc"]) --> Card("2. Minerva prepares a Preview Card with exact names, dates, and message")
+  Card --> Decision{"3. Do you approve?"}
+  Decision -- "Click Confirm" --> Run("4. Saved & Sent: task created, Doc ready, or alert delivered")
+  Decision -- "Click Cancel" --> Safe("4. Safely Cancelled: nothing saved and zero messages sent")
+
+  classDef blueStep fill:#037EF3,stroke:#0A369D,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef creamCard fill:#FFFBEB,stroke:#F48924,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef yellowGate fill:#FFC845,stroke:#B45309,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef greenGo fill:#00C16E,stroke:#057A46,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef coralStop fill:#F85A40,stroke:#B82E18,stroke-width:2px,color:#FFFFFF,font-weight:bold
+
+  class Req blueStep
+  class Card creamCard
+  class Decision yellowGate
+  class Run greenGo
+  class Safe coralStop
+```
+
+Under the hood, each preview card carries a signed 15-minute HMAC-SHA256 token (`lib/agent/action-token.js`). Clicking **Confirm** posts that token to `/api/agent/action`, where the server checks the signature, actor, and expiry before running the change. Clicking **Cancel** discards the preview with zero side effects.
+
+### Team Tasks, Drive Uploads & Morning Reminders
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+flowchart TD
+  NewTask(["1. Mentor assigns a new task"]) --> Cal("Synced to Google Calendar (plus manual Nudge anytime)")
+  Cal --> Upload("2. Member creates Raw Material & uploads work to Google Drive")
+  Upload --> Morning(["3. Every morning at 08:00 WIB: Check tasks & Drive folders"])
+  Morning --> Done{"Work found on Drive or Done?"}
+  Done -- "Yes" --> Review("4. Marked Awaiting Review; Mentor confirms Done")
+  Done -- "Not yet" --> Remind("4. Reminder sent on Telegram & Gmail")
+  Review --> Sunday(["Every Sunday 19:00 WIB: Weekly summary emailed to Mentors"])
+  Remind --> Sunday
+
+  classDef orangeStart fill:#F48924,stroke:#BF6612,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef cyanStep fill:#0CB9C1,stroke:#077A80,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef blueWork fill:#037EF3,stroke:#0A369D,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef purpleSched fill:#7552CC,stroke:#4C2EA6,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef yellowDec fill:#FFC845,stroke:#B45309,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef greenOk fill:#00C16E,stroke:#057A46,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef coralAlert fill:#F85A40,stroke:#B82E18,stroke-width:2px,color:#FFFFFF,font-weight:bold
+
+  class NewTask orangeStart
+  class Cal cyanStep
+  class Upload blueWork
+  class Morning,Sunday purpleSched
+  class Done yellowDec
+  class Review greenOk
+  class Remind coralAlert
+```
 
 ---
 
@@ -362,6 +501,30 @@ Every **Sunday at 19:00 WIB** (12:00 UTC), Minerva sends each mentor a single we
 ## Day-to-day operations
 
 ### Updating the AI's knowledge
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+flowchart TD
+  Up(["1. Admin uploads a new PDF"]) --> Read("2. Read text from every page")
+  Read --> Scanned{"Has scanned images?"}
+  Scanned -- "Yes" --> OCR("3. AI reads text inside images")
+  Scanned -- "No" --> Split("4. Break book into short sections")
+  OCR --> Split
+  Split --> Prev{{"5. Admin previews before publishing"}}
+  Prev --> Live(["6. Live in Minerva Chat right away"])
+
+  classDef purpleStart fill:#7552CC,stroke:#4C2EA6,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef blueProc fill:#037EF3,stroke:#0A369D,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef yellowGate fill:#FFC845,stroke:#B45309,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef orangeOCR fill:#F48924,stroke:#BF6612,stroke-width:2px,color:#0B1526,font-weight:bold
+  classDef greenPub fill:#00C16E,stroke:#057A46,stroke-width:2px,color:#0B1526,font-weight:bold
+
+  class Up purpleStart
+  class Read,Split blueProc
+  class Scanned,Prev yellowGate
+  class OCR orangeOCR
+  class Live greenPub
+```
 
 #### Option A: upload at `/admin` (recommended)
 
