@@ -2133,24 +2133,24 @@ export default function Home() {
 
         <div className="header-actions">
           <nav className="island-nav-group" aria-label="Main navigation">
-            <Link href="/brand-kit" className="island-nav-link">
+            <Link href="/brand-kit" className="island-nav-link" aria-label="Brand Kit" title="Brand Kit">
               <Palette size={15} weight="regular" aria-hidden="true" />
               <span>Brand Kit</span>
             </Link>
             {viewer.authenticated && viewer.isNewie && (
-              <Link href="/cta" className="island-nav-link">
+              <Link href="/cta" className="island-nav-link" aria-label="CTA" title="CTA">
                 <CheckSquare size={15} weight="regular" aria-hidden="true" />
                 <span>CTA</span>
               </Link>
             )}
             {viewer.authenticated && viewer.isMentor && (
-              <Link href="/mentor" className="island-nav-link">
+              <Link href="/mentor" className="island-nav-link" aria-label="Mentor Portal" title="Mentor">
                 <Users size={15} weight="regular" aria-hidden="true" />
                 <span>Mentor</span>
               </Link>
             )}
             {viewer.authenticated && viewer.isAdmin && (
-              <Link href="/admin" className="island-nav-link">
+              <Link href="/admin" className="island-nav-link" aria-label="Admin Portal" title="Admin">
                 <ChartBar size={15} weight="regular" aria-hidden="true" />
                 <span>Admin</span>
               </Link>
@@ -2162,6 +2162,7 @@ export default function Home() {
               type="button"
               className="island-icon-btn"
               onClick={() => setHistoryOpen(true)}
+              aria-label="Open conversation history"
               title="Open conversation history"
             >
               <ClockCounterClockwise size={16} weight="regular" aria-hidden="true" />
@@ -2173,6 +2174,7 @@ export default function Home() {
                 type="button"
                 className="island-icon-btn"
                 onClick={startNewChat}
+                aria-label="Start a new chat"
                 title="Start a new chat"
               >
                 <Plus size={16} weight="bold" aria-hidden="true" />
@@ -2199,6 +2201,7 @@ export default function Home() {
                 type="button"
                 className="island-icon-btn"
                 onClick={handleLogout}
+                aria-label="Sign out"
                 title="Sign out"
               >
                 <SignOut size={15} weight="regular" aria-hidden="true" />
@@ -2588,7 +2591,7 @@ export default function Home() {
                     <textarea
                       ref={textareaRef}
                       className="chat-textarea"
-                      placeholder="Ask about brand guidelines, HEX colors, or team CTAs..."
+                      placeholder="Ask brand rules, HEX, or CTAs..."
                       value={input}
                       onFocus={() => {
                         if (isHomeEmpty && !quickAskDismissed) setQuickAskOpen(true);

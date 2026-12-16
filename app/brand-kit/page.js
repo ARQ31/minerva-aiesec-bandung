@@ -79,11 +79,11 @@ export default function BrandKitPage() {
 
         <div className="header-actions">
           <nav className="island-nav-group" aria-label="Brand Kit navigation">
-            <Link href="/" className="island-nav-link">
+            <Link href="/" className="island-nav-link" aria-label="Chat Minerva" title="Chat Minerva">
               <ChatCircleText size={15} weight="regular" aria-hidden="true" />
               <span>Chat Minerva</span>
             </Link>
-            <Link href="/brand-kit" className="island-nav-link is-active" aria-current="page">
+            <Link href="/brand-kit" className="island-nav-link is-active" aria-current="page" aria-label="Brand Kit" title="Brand Kit">
               <Palette size={15} weight="bold" aria-hidden="true" />
               <span>Brand Kit</span>
             </Link>
