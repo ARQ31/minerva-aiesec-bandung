@@ -17,6 +17,16 @@ import { ActionButton } from "../components/action-button.jsx";
 import { PortalSkeleton } from "../components/portal-skeleton.jsx";
 import LogoRules from "../components/logo-rules.jsx";
 import { BrandKitDeckSlider } from "../components/brandkit-slider.jsx";
+import { AccountMenu, formatAccountDisplayName } from "../components/account-menu.jsx";
+import { BrandThemeTrigger } from "../components/brand-theme-trigger.jsx";
+import { MobileNavMenu } from "../components/mobile-nav-menu.jsx";
+import { LOGO_RULES, LOGO_RULE_GROUPS } from "../lib/logo-rules";
+import { BRAND_COLORS, PRODUCT_TERMS, LOGO_GUIDELINES, APPROVAL_WORKFLOW_STEPS } from "../lib/brand-data";
+import { QuizWidget, OnboardingJourneyWidget } from "../components/onboarding-widgets.jsx";
+import { DesignReviewWidget, ContentDraftWidget } from "../components/phase3-widgets.jsx";
+import { ApprovalSendWidget } from "../components/phase4-widgets.jsx";
+import { MyCtaWidget } from "../components/agent-action-widget.jsx";
+import { buildWidgetPayload } from "../lib/chat-engine";
 
 describe("Portal UI SSR rendering contracts", () => {
   it("PortalShell renders centered is-gate when unauthenticated and account pill when signed in", () => {
@@ -53,9 +63,39 @@ describe("Portal UI SSR rendering contracts", () => {
       )
     );
     expect(authHtml).not.toContain("is-gate");
+    expect(authHtml).toContain("has-mobile-menu");
+    expect(authHtml).toContain("mobile-nav-trigger");
+    expect(authHtml).toContain("brand-theme-trigger");
+    expect(authHtml).toContain("Switch to Dark mode");
     expect(authHtml).toContain("portal-account-pill");
+    expect(authHtml).toContain('aria-haspopup="menu"');
     expect(authHtml).toContain("mentor@aiesec.or.id");
     expect(authHtml).toContain('aria-current="page"');
+    const leftDockChunk = authHtml.split('<div class="portal-dock-right">')[0];
+    expect(leftDockChunk).not.toContain("portal-account-pill");
+    expect(renderToStaticMarkup(React.createElement(AccountMenu, { email: "" }))).toBe("");
+    expect(formatAccountDisplayName("ariq.marwan2004@gmail.com")).toBe("Ariq Marwan");
+    expect(formatAccountDisplayName("marketing2026@aiesec.or.id")).toBe("Marketing");
+    expect(formatAccountDisplayName("12345@gmail.com")).toBe("12345");
+    const accountHtml = renderToStaticMarkup(
+      React.createElement(AccountMenu, { email: "ariq.marwan2004@gmail.com" })
+    );
+    expect(accountHtml).toContain(">Ariq Marwan<");
+    expect(accountHtml).toContain('title="ariq.marwan2004@gmail.com"');
+    const brandThemeHtml = renderToStaticMarkup(React.createElement(BrandThemeTrigger));
+    expect(brandThemeHtml).toContain("brand-theme-trigger");
+    expect(brandThemeHtml).toContain('aria-label="Switch to Dark mode"');
+    const mobileMenuHtml = renderToStaticMarkup(
+      React.createElement(MobileNavMenu, {
+        items: [
+          { href: "/", label: "Chat" },
+          { href: "/brand-kit", label: "Brand Kit", active: true },
+        ],
+      })
+    );
+    expect(mobileMenuHtml).toContain("Menu");
+    expect(mobileMenuHtml).toContain('aria-haspopup="menu"');
+    expect(renderToStaticMarkup(React.createElement(MobileNavMenu, { items: [] }))).toBe("");
 
     const legacyBackdropHtml = renderToStaticMarkup(
       React.createElement(
@@ -283,5 +323,139 @@ describe("Portal UI SSR rendering contracts", () => {
     expect(brandKitSrc).toContain("BrandKitDeckSlider");
     expect(brandKitSrc).toContain("brandkit-secondary-colors");
     expect(brandKitSrc).toContain("<LogoRules />");
+  });
+
+  it("Chat widgets omit redundant eyebrow badges and nested card mats, and render horizontal sliders", () => {
+    const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
+    expect(css).not.toContain(".gen-widget-badge");
+    expect(css).not.toContain(".mb-widget-mat");
+    expect(css).not.toContain(".mb-coral-sticky-note");
+    expect(css).not.toContain(".product-linter-card");
+    expect(css).toContain(".contrast-simulator-panel");
+
+    const chatPage = fs.readFileSync(path.resolve("app/page.js"), "utf8");
+    expect(chatPage).not.toContain("gen-widget-badge");
+    expect(chatPage).not.toContain("mb-widget-mat");
+    expect(chatPage).toContain("setContrastMode(next.recommendedText)");
+    expect(chatPage).toContain("product-deck-slider");
+    expect(chatPage).toContain("chat-swatch-carousel");
+    expect(chatPage).toContain("chat-rule-carousel");
+    expect(chatPage).toContain("approval-step-slider");
+
+    const quizPayload = buildWidgetPayload("QUIZ_WIDGET", { module: "logo" });
+    const quizHtml = renderToStaticMarkup(React.createElement(QuizWidget, { data: quizPayload.data }));
+    expect(quizHtml).not.toContain("gen-widget-badge");
+    expect(quizHtml).not.toContain("mb-widget-mat");
+    expect(quizHtml).toContain("quiz-deck-slider");
+    expect(quizHtml).toContain("bk-carousel-dots");
+    expect(quizHtml).toContain("1 / ");
+
+    const journeyHtml = renderToStaticMarkup(React.createElement(OnboardingJourneyWidget, {}));
+    expect(journeyHtml).not.toContain("gen-widget-badge");
+    expect(journeyHtml).not.toContain("mb-widget-mat");
+
+    const drHtml = renderToStaticMarkup(
+      React.createElement(DesignReviewWidget, {
+        data: { summary: "Needs logo clearspace fix", checks: [{ id: "logo", label: "Clearspace", status: "fail" }] },
+      })
+    );
+    expect(drHtml).not.toContain("gen-widget-badge");
+    expect(drHtml).toContain("Design Review:");
+
+    const draftHtml = renderToStaticMarkup(
+      React.createElement(ContentDraftWidget, {
+        data: { title: "IG Feed Draft", channelLabel: "Instagram Feed", caption: "Join AIESEC", approvalTemplate: "Hi TL" },
+      })
+    );
+    expect(draftHtml).not.toContain("gen-widget-badge");
+    expect(draftHtml).toContain("Content draft");
+
+    const sendHtml = renderToStaticMarkup(
+      React.createElement(ApprovalSendWidget, { data: { pic: "tl", message: "Please review" } })
+    );
+    expect(sendHtml).not.toContain("gen-widget-badge");
+
+    const ctaThreeHtml = renderToStaticMarkup(
+      React.createElement(MyCtaWidget, {
+        data: {
+          counts: { open: 3, overdue: 0, done: 0, total: 3 },
+          telegramLinked: true,
+          items: [1, 2, 3].map((i) => ({
+            id: `c-${i}`,
+            title: `CTA Task ${i}`,
+            status: "open",
+            dueTone: "soon",
+            dueLabel: "Due soon",
+            dueFormatted: "Thu, 18 Dec",
+          })),
+        },
+      })
+    );
+    expect(ctaThreeHtml).not.toContain("gen-widget-badge");
+    expect(ctaThreeHtml).toContain("chat-cta-carousel");
+  });
+
+  it("uses document-title-only citations, omits rule-count meta, keeps slider counter single-line, and keeps Minerva solid accent", () => {
+    const logoRulesHtml = renderToStaticMarkup(React.createElement(LogoRules));
+    expect(logoRulesHtml).not.toContain("logo-rules-head-meta");
+    expect(logoRulesHtml).not.toMatch(/BlueBook p\./i);
+    expect(logoRulesHtml).not.toMatch(/\b\d+\s+rules\b/i);
+
+    const pageCiteRegex = /\b(?:p|pp)\.\s*\d+|\bslide\s*\d+/i;
+    for (const r of LOGO_RULES) {
+      expect(r.source).not.toMatch(pageCiteRegex);
+      expect(r.description).not.toMatch(pageCiteRegex);
+    }
+    for (const g of LOGO_RULE_GROUPS) {
+      expect(JSON.stringify(g)).not.toMatch(pageCiteRegex);
+    }
+    for (const c of BRAND_COLORS) {
+      expect(c.description).not.toMatch(pageCiteRegex);
+    }
+    for (const p of PRODUCT_TERMS) {
+      expect(p.rule).not.toMatch(pageCiteRegex);
+    }
+    for (const s of APPROVAL_WORKFLOW_STEPS) {
+      for (const ch of s.checklist) {
+        expect(ch).not.toMatch(pageCiteRegex);
+      }
+    }
+    expect(JSON.stringify(LOGO_GUIDELINES)).not.toMatch(pageCiteRegex);
+
+    const brandKitSrc = fs.readFileSync(path.resolve("app/brand-kit/page.js"), "utf8");
+    expect(brandKitSrc).not.toMatch(pageCiteRegex);
+
+    const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
+    expect(css).toContain(".account-menu-popover");
+    expect(css).toMatch(/\.bk-slider-counter\s*\{[^}]*white-space:\s*nowrap/);
+    expect(css).not.toMatch(/\.has-supergraphic\s+\.minerva-glow-word\s*\{[^}]*background-image/);
+  });
+
+  it("enforces responsive mobile nav collapse, global media bounds, fluid cards, and 2-line hero scaling", () => {
+    const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
+    expect(css).toMatch(/img,\s*video,\s*iframe\s*\{\s*max-width:\s*100%;\s*height:\s*auto;\s*display:\s*block;/);
+    expect(css).toContain(".mobile-nav-popover");
+    expect(css).toContain(".app-header.portal-dock.is-island .portal-nav");
+    expect(css).toContain(".app-header.is-island .portal-account-pill.is-trigger");
+    expect(css).toContain(".brand-theme-tooltip");
+    expect(css).toMatch(/\.brand-theme-tooltip\s*\{[^}]*color:\s*var\(--text-inverse\);/);
+    expect(css).toContain(".app-header.is-island.has-mobile-menu .mobile-nav-trigger");
+    expect(css).toContain(".app-header.is-island.has-mobile-menu-xs .mobile-nav-trigger");
+    expect(css).toContain(".app-header.portal-dock.is-island.has-mobile-menu .mobile-nav-trigger");
+    expect(css).toContain("padding: clamp(0.875rem, 2.5vw, 1.25rem);");
+    expect(css).toMatch(/\.mobile-nav-trigger\s*\{[^}]*border:\s*none;[^}]*background:\s*transparent;/);
+    expect(css).toMatch(/\.chat-main\.is-empty\s+\.mb-hero-italic\s*\{[^}]*clamp\(1\.05rem,\s*3\.3vw,\s*2\.35rem\)/);
+    expect(css).toMatch(/\.chat-main\.is-empty\s+\.mb-hero-bold\s*\{[^}]*clamp\(1\.42rem,\s*4\.7vw,\s*3\.45rem\)[^}]*max-width:\s*24ch;/s);
+    expect(css).toMatch(/\.approval-send-select,\s*[\r\n\s]*\.approval-send-text,\s*[\r\n\s]*\.feedback-form textarea\s*\{[^}]*font-size:\s*1rem;/);
+    expect(css).toMatch(/\.has-supergraphic\s+\.input-bezel-shell\s*\{[^}]*background:\s*var\(--brand-royal\);/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.has-supergraphic\s+\.input-bezel-shell\s*\{[^}]*background:\s*var\(--sg-mint\);/);
+    expect(css).toMatch(/\.has-supergraphic\s+\.btn-send\s*\{[^}]*background:\s*var\(--brand-royal\);/);
+    expect(css).toMatch(/\.has-supergraphic\s+\.btn-send:disabled\s*\{[^}]*opacity:\s*1;/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.has-supergraphic\s+\.btn-send\s*\{[^}]*background:\s*var\(--sg-mint\);/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.has-supergraphic\s+\.btn-send:disabled\s*\{[^}]*opacity:\s*1;/);
+    expect(css).toMatch(/\.has-supergraphic\s+\.mb-btn-coral\s*\{[^}]*background:\s*var\(--sg-amber\);/);
+    expect(css).toMatch(/\.has-supergraphic\s+\.mb-btn-royal\s*\{[^}]*background:\s*var\(--sg-mint\);[^}]*color:\s*#0b1526;/s);
+    expect(css).toMatch(/\.sg-piece-tl\s*\{[^}]*width:\s*clamp\(/);
+    expect(css).not.toMatch(/\.sg-piece-tl,\s*[\r\n\s]*\.sg-piece-bl\s*\{[^}]*display:\s*none;/);
   });
 });

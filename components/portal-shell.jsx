@@ -1,13 +1,15 @@
 // Shared header + notices for the signed-in pages (/cta, /mentor, /admin).
 import Link from "next/link";
 import { formatOkNotice, errorText } from "../lib/cta/messages";
-import { MinervaMonogramMark, MinervaWordmark } from "./minerva-logo";
+import { MinervaMonogramMark } from "./minerva-logo";
 import { PageRibbonBackdrop } from "./brand-ribbons";
 import { SupergraphicBackdrop } from "./supergraphic-backdrop";
 import { PortalDockHeader } from "./portal-dock-header";
-import { PortalThemeToggle } from "./portal-theme-toggle";
+import { BrandThemeTrigger } from "./brand-theme-trigger";
 import { PortalNoticeBar } from "./portal-notice-bar";
 import { PortalNavProgress } from "./portal-nav-progress";
+import { AccountMenu } from "./account-menu";
+import { MobileNavMenu } from "./mobile-nav-menu";
 
 export function PortalShell({
   kicker,
@@ -26,6 +28,12 @@ export function PortalShell({
   const err = params?.e !== undefined ? errorText(params.e) : null;
 
   const routeKey = `${activeHref || ""}:${params?.days || ""}:${params?.ok || ""}:${params?.e || ""}:${params?.lok || ""}:${params?.le || ""}`;
+  const mobileNavItems = links.map((l) => ({
+    key: l.href,
+    label: l.label,
+    href: l.href,
+    active: Boolean(activeHref && l.href === activeHref),
+  }));
 
   return (
     <div className={`portal-root${supergraphic ? " has-supergraphic" : ""}`}>
@@ -40,21 +48,9 @@ export function PortalShell({
       )}
 
       <div className={`portal-shell${!email ? " is-gate" : ""}`}>
-        <PortalDockHeader>
+        <PortalDockHeader className={links.length > 0 ? "has-mobile-menu" : ""}>
           <div className="portal-dock-left">
-            <Link href="/" className="brand-wrapper portal-brand-link" aria-label="Minerva Home">
-              <MinervaWordmark size="sm" showMark={false} />
-            </Link>
-
-            {email && (
-              <>
-                <span className="portal-brand-divider" aria-hidden="true">|</span>
-                <span className="portal-account-pill" title={email}>
-                  <span className="portal-account-dot" aria-hidden="true" />
-                  <span className="portal-account-email">{email}</span>
-                </span>
-              </>
-            )}
+            <BrandThemeTrigger className="brand-wrapper portal-brand-link" />
           </div>
 
           <span className="island-divider" aria-hidden="true" />
@@ -81,14 +77,8 @@ export function PortalShell({
             {links.length > 0 && <span className="portal-actions-divider" aria-hidden="true" />}
 
             <div className="portal-topbar-actions">
-              <PortalThemeToggle />
-              {email && (
-                <form action={`/api/auth/logout?next=${encodeURIComponent(logoutNext)}`} method="post">
-                  <button type="submit" className="portal-btn portal-btn-ghost portal-btn-sm">
-                    Sign Out
-                  </button>
-                </form>
-              )}
+              {mobileNavItems.length > 0 && <MobileNavMenu items={mobileNavItems} />}
+              {email && <AccountMenu email={email} logoutNext={logoutNext} />}
             </div>
           </div>
         </PortalDockHeader>

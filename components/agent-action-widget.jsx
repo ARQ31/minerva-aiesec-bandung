@@ -8,8 +8,8 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import { Clock } from "@phosphor-icons/react/dist/ssr/Clock";
 import { XCircle } from "@phosphor-icons/react/dist/ssr/XCircle";
 import { ArrowSquareOut } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
-import { Lightning } from "@phosphor-icons/react/dist/ssr/Lightning";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { BrandKitCardCarousel } from "./brandkit-slider.jsx";
 import { PencilSimple } from "@phosphor-icons/react/dist/ssr/PencilSimple";
 import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
 import { parseWibDateTime, formatDue } from "../lib/cta/logic";
@@ -943,19 +943,50 @@ export function MyCtaWidget({ data, onAsk }) {
   const items = data.items || [];
   const counts = data.counts || { open: 0, overdue: 0, done: 0, total: items.length };
 
+  const renderCtaContent = (item) => (
+    <>
+      <div className="my-cta-item-head">
+        <strong className="my-cta-item-title">{item.title}</strong>
+        <span className={`mentor-status-badge is-${item.dueTone}`}>{item.dueLabel}</span>
+      </div>
+      <p className="my-cta-item-due">
+        <Clock size={14} weight="regular" aria-hidden="true" /> Deadline: {item.dueFormatted}
+      </p>
+      {item.status === "open" && onAsk && (
+        <div className="my-cta-item-actions">
+          <button
+            type="button"
+            className="draft-copy"
+            onClick={() =>
+              onAsk(
+                `Help me complete CTA "${item.title}": share the relevant brand guidelines and practical steps.`
+              )
+            }
+          >
+            Help me do it
+          </button>
+          <button
+            type="button"
+            className="draft-copy is-primary-chip"
+            onClick={() => onAsk(`Please mark CTA "${item.title}" as done`)}
+          >
+            Mark as done
+          </button>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="gen-widget-card my-cta-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <Lightning size={13} weight="fill" /> Your CTA List
-          </span>
           <h4 className="gen-widget-title">
             {counts.total === 0
-              ? "No CTA tasks yet"
+              ? "Your CTA List: No tasks yet"
               : counts.open === 0
-                ? "All tasks completed"
-                : `${counts.open} task${counts.open > 1 ? "s" : ""} remaining`}
+                ? "Your CTA List: All completed"
+                : `Your CTA List · ${counts.open} remaining`}
           </h4>
           <p className="gen-widget-subtitle">
             {counts.done}/{counts.total} done ·{" "}
@@ -969,45 +1000,32 @@ export function MyCtaWidget({ data, onAsk }) {
           </p>
         </div>
         <a className="draft-copy" href="/cta">
-          Open /cta <ArrowSquareOut size={14} weight="bold" />
+          Open /cta <ArrowSquareOut size={14} weight="bold" aria-hidden="true" />
         </a>
       </div>
 
       {items.length === 0 ? (
         <p className="gen-widget-subtitle">Your mentor has not assigned any CTAs yet.</p>
+      ) : items.length > 2 ? (
+        <BrandKitCardCarousel
+          items={items}
+          itemKey={(item) => item.id}
+          className="chat-card-carousel chat-cta-carousel"
+          initialVisibleCount={2}
+          ariaLabel="Assigned CTA tasks"
+          prevLabel="Previous CTA task"
+          nextLabel="Next CTA task"
+          renderItem={(item) => (
+            <div className={`my-cta-item is-${item.dueTone}${item.status === "done" ? " is-done" : ""}`}>
+              {renderCtaContent(item)}
+            </div>
+          )}
+        />
       ) : (
         <ul className="my-cta-list">
           {items.map((item) => (
             <li key={item.id} className={`my-cta-item is-${item.dueTone}${item.status === "done" ? " is-done" : ""}`}>
-              <div className="my-cta-item-head">
-                <strong className="my-cta-item-title">{item.title}</strong>
-                <span className={`mentor-status-badge is-${item.dueTone}`}>{item.dueLabel}</span>
-              </div>
-              <p className="my-cta-item-due">
-                <Clock size={14} weight="regular" /> Deadline: {item.dueFormatted}
-              </p>
-              {item.status === "open" && onAsk && (
-                <div className="my-cta-item-actions">
-                  <button
-                    type="button"
-                    className="draft-copy"
-                    onClick={() =>
-                      onAsk(
-                        `Help me complete CTA "${item.title}": share the relevant brand guidelines and practical steps.`
-                      )
-                    }
-                  >
-                    Help me do it
-                  </button>
-                  <button
-                    type="button"
-                    className="draft-copy is-primary-chip"
-                    onClick={() => onAsk(`Please mark CTA "${item.title}" as done`)}
-                  >
-                    Mark as done
-                  </button>
-                </div>
-              )}
+              {renderCtaContent(item)}
             </li>
           ))}
         </ul>

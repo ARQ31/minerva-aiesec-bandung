@@ -2,7 +2,7 @@
 
 // Design review and content draft widgets.
 import { useState, useRef, useEffect } from "react";
-import { Check, X, Question, Minus, Copy, Scan, PencilSimple, ClipboardText } from "@phosphor-icons/react";
+import { Check, X, Question, Minus, Copy, ClipboardText } from "@phosphor-icons/react";
 
 const STATUS_META = {
   pass: { label: "Pass", icon: Check, cls: "dr-pass" },
@@ -20,11 +20,10 @@ export function DesignReviewWidget({ data }) {
     <div className="gen-widget-card dr-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <Scan size={13} weight="bold" /> Design review
-          </span>
           <h4 className="gen-widget-title">
-            {fails === 0 ? "Ready for PIC review" : `${fails} issue${fails > 1 ? "s" : ""} to fix`}
+            {fails === 0
+              ? "Design Review: Ready for PIC review"
+              : `Design Review: ${fails} issue${fails > 1 ? "s" : ""} to fix`}
           </h4>
           {data.summary && <p className="gen-widget-subtitle">{data.summary}</p>}
         </div>
@@ -118,16 +117,13 @@ export function ContentDraftWidget({ data }) {
     <div className="gen-widget-card draft-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <PencilSimple size={13} weight="bold" /> Content draft
-          </span>
           <h4 className="gen-widget-title">{data.title}</h4>
           <p className="gen-widget-subtitle">
-            {data.channelLabel} · {data.caption.length} characters
+            Content draft · {data.channelLabel} · {data.caption.length} characters
           </p>
         </div>
         <span className="draft-lint">
-          <ClipboardText size={13} weight="bold" /> Passed brand check
+          <ClipboardText size={13} weight="bold" aria-hidden="true" /> Passed brand check
         </span>
       </div>
 

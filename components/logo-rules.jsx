@@ -86,14 +86,9 @@ export default function LogoRules() {
           resetKey={`${group.id}-${polarity}`}
           ariaLabel={`${group.label} ${polarity === "do" ? "Do's" : "Don'ts"} rules`}
           headerLeft={
-            <div className="logo-rules-head-inline">
-              <h4 className="logo-rules-head-title">
-                {polarity === "do" ? "Do's" : "Don'ts"}
-              </h4>
-              <span className="logo-rules-head-meta">
-                {visibleRules.length} rules &middot; {group.pages}
-              </span>
-            </div>
+            <h4 className="logo-rules-head-title">
+              {polarity === "do" ? "Do's" : "Don'ts"}
+            </h4>
           }
           renderItem={(rule) => <RuleCard rule={rule} />}
         />

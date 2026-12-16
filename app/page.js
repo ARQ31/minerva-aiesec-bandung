@@ -10,21 +10,19 @@ import {
   Check,
   ThumbsUp,
   ThumbsDown,
-  ShieldCheck,
   CheckCircle,
   WarningCircle,
-  FileText,
   ArrowSquareOut,
-  CalendarBlank,
   Eye,
   Image as ImageIcon,
   ImageSquare,
   X as XIcon,
-  Palette,
   CheckSquare,
-  Moon,
-  Sun,
 } from "@phosphor-icons/react";
+import { BrandKitDeckSlider, BrandKitCardCarousel } from "../components/brandkit-slider.jsx";
+import { AccountMenu } from "../components/account-menu.jsx";
+import { MobileNavMenu } from "../components/mobile-nav-menu.jsx";
+import { BrandThemeTrigger } from "../components/brand-theme-trigger.jsx";
 const DesignReviewWidget = dynamic(
   () => import("../components/phase3-widgets.jsx").then((m) => m.DesignReviewWidget),
   { ssr: false }
@@ -57,12 +55,10 @@ const RuleCard = dynamic(
   () => import("../components/logo-rules").then((m) => m.RuleCard),
   { ssr: false }
 );
-import { MinervaWordmark } from "../components/minerva-logo.jsx";
 import { SupergraphicBackdrop } from "../components/supergraphic-backdrop.jsx";
 const HistoryDrawer = dynamic(() => import("../components/history-drawer.jsx"), { ssr: false });
 import { QuizWidget, OnboardingJourneyWidget, useProgress } from "../components/onboarding-widgets.jsx";
 import { buildWidgetPayload } from "../lib/chat-engine";
-import { useTheme } from "../lib/use-theme";
 import { useIslandCondense } from "../lib/use-island-condense";
 import {
   emptyState,
@@ -105,60 +101,57 @@ function InteractiveChecklist({ items, parseInline }) {
   const isAllDone = items.length > 0 && completedCount === items.length;
 
   return (
-    <div className="mb-widget-mat is-coral">
-      <div className="mb-coral-sticky-note" aria-hidden="true" />
-      <div className={`bubble-checklist-card ${isAllDone ? "all-done" : ""}`}>
-        <div className="checklist-card-header">
-          <div className="checklist-card-meta">
-            <span className="checklist-badge">
-              <CheckSquare size={14} weight="bold" aria-hidden="true" />
-              Interactive checklist
-            </span>
-            <span className="checklist-counter">
-              <strong>{completedCount}</strong> of {items.length} done ({progressPercent}%)
-            </span>
-          </div>
-          <div className="checklist-progress-track">
-            <div
-              className={`checklist-progress-fill ${isAllDone ? "complete" : ""}`}
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
+    <div className={`bubble-checklist-card ${isAllDone ? "all-done" : ""}`}>
+      <div className="checklist-card-header">
+        <div className="checklist-card-meta">
+          <span className="checklist-badge">
+            <CheckSquare size={14} weight="bold" aria-hidden="true" />
+            Interactive checklist
+          </span>
+          <span className="checklist-counter">
+            <strong>{completedCount}</strong> of {items.length} done ({progressPercent}%)
+          </span>
         </div>
-        <div className="checklist-items">
-          {items.map((item, idx) => {
-            const isDone = !!checkedMap[idx];
-            return (
-              <div
-                key={idx}
-                className={`checklist-item-row ${isDone ? "is-done" : ""}`}
-                onClick={() => toggle(idx)}
-                role="checkbox"
-                aria-checked={isDone}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === " " || e.key === "Enter") {
-                    e.preventDefault();
-                    toggle(idx);
-                  }
-                }}
-              >
-                <div className={`checklist-box ${isDone ? "checked" : ""}`}>
-                  {isDone && <Check size={12} weight="bold" aria-hidden="true" />}
-                </div>
-                <div className="checklist-item-content">
-                  {parseInline(item.text)}
-                </div>
-              </div>
-            );
-          })}
+        <div className="checklist-progress-track">
+          <div
+            className={`checklist-progress-fill ${isAllDone ? "complete" : ""}`}
+            style={{ width: `${progressPercent}%` }}
+          />
         </div>
-        {isAllDone && (
-          <div className="checklist-complete-banner">
-            All checklist items are complete.
-          </div>
-        )}
       </div>
+      <div className="checklist-items">
+        {items.map((item, idx) => {
+          const isDone = !!checkedMap[idx];
+          return (
+            <div
+              key={idx}
+              className={`checklist-item-row ${isDone ? "is-done" : ""}`}
+              onClick={() => toggle(idx)}
+              role="checkbox"
+              aria-checked={isDone}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  toggle(idx);
+                }
+              }}
+            >
+              <div className={`checklist-box ${isDone ? "checked" : ""}`}>
+                {isDone && <Check size={12} weight="bold" aria-hidden="true" />}
+              </div>
+              <div className="checklist-item-content">
+                {parseInline(item.text)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {isAllDone && (
+        <div className="checklist-complete-banner">
+          All checklist items are complete.
+        </div>
+      )}
     </div>
   );
 }
@@ -552,7 +545,9 @@ function useTimedState(initial = null, delayMs = 2000) {
 function ColorSwatchWidget({ data }) {
   const colors = data?.colors || [];
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [contrastMode, setContrastMode] = useState("white"); // 'white' | 'black'
+  const [contrastMode, setContrastMode] = useState(() =>
+    colors[0]?.recommendedText === "black" ? "black" : "white"
+  );
   const [copiedHex, triggerCopy] = useTimedState(null, 2000);
 
   const activeColor = colors[selectedIdx] || colors[0] || {
@@ -563,6 +558,14 @@ function ColorSwatchWidget({ data }) {
     recommendedText: "white",
     contrastRating: { white: "4.0:1 (AA Large)", black: "5.3:1 (AA Pass)", best: "white" },
     contrastNotes: "Best with White Text.",
+  };
+
+  const handleSelectSwatch = (idx) => {
+    setSelectedIdx(idx);
+    const next = colors[idx];
+    if (next?.recommendedText === "white" || next?.recommendedText === "black") {
+      setContrastMode(next.recommendedText);
+    }
   };
 
   const handleCopy = (hex, e) => {
@@ -583,30 +586,31 @@ function ColorSwatchWidget({ data }) {
     <div className="gen-widget-card color-swatch-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <Palette size={13} weight="bold" aria-hidden="true" /> Palette &amp; contrast simulator
-          </span>
           <h4 className="gen-widget-title">Official Color Palette &amp; WCAG Checker</h4>
           <p className="gen-widget-subtitle">
-            Pick a swatch to test readability contrast ratios and copy official HEX codes
+            Slide swatches to test readability contrast ratios and copy official HEX codes
           </p>
         </div>
       </div>
 
-      {/* Swatch Grid */}
-      <div className="color-swatch-grid">
-        {colors.map((c, idx) => {
+      {/* Horizontal Swatch Strip Slider */}
+      <BrandKitCardCarousel
+        items={colors}
+        itemKey={(c, idx) => c.hex || idx}
+        ariaLabel="Official BlueBook color swatches"
+        className="chat-card-carousel chat-swatch-carousel"
+        initialVisibleCount={3}
+        prevLabel="Previous color swatches"
+        nextLabel="Next color swatches"
+        renderItem={(c, idx) => {
           const isSelected = selectedIdx === idx;
           const isCopied = copiedHex === c.hex;
           return (
-            <div
-              key={idx}
-              className={`color-swatch-card ${isSelected ? "active" : ""}`}
-            >
+            <div className={`color-swatch-card ${isSelected ? "active" : ""}`}>
               <button
                 type="button"
                 className="color-swatch-select"
-                onClick={() => setSelectedIdx(idx)}
+                onClick={() => handleSelectSwatch(idx)}
                 aria-pressed={isSelected}
                 aria-label={`Select ${c.name} (${c.hex}) for contrast simulator`}
                 title={`Select ${c.name} for contrast simulator`}
@@ -634,7 +638,7 @@ function ColorSwatchWidget({ data }) {
                       </>
                     ) : (
                       <>
-                        <Copy size={12} /> Copy HEX
+                        <Copy size={12} /> Copy
                       </>
                     )}
                   </button>
@@ -643,11 +647,11 @@ function ColorSwatchWidget({ data }) {
               </div>
             </div>
           );
-        })}
-      </div>
+        }}
+      />
 
-      {/* Live Contrast Simulator */}
-      <div className="contrast-simulator-box">
+      {/* Live Contrast Simulator (Flat surface inside single card) */}
+      <div className="contrast-simulator-panel">
         <div className="contrast-sim-top-bar">
           <div className="contrast-active-color-badge">
             <span
@@ -698,7 +702,7 @@ function ColorSwatchWidget({ data }) {
                   : "rgba(0, 0, 0, 0.88)",
             }}
           >
-            Youth Leadership Development • Global Exchange Opportunities
+            Youth Leadership Development · Global Exchange Opportunities
           </p>
         </div>
 
@@ -735,35 +739,25 @@ function ColorSwatchWidget({ data }) {
 function LogoClearspaceWidget({ data }) {
   const guidelines = data?.guidelines || {};
   const [activeGroup, setActiveGroup] = useState(LOGO_RULE_GROUPS[0].id); // "aiesec-logo" | "human-logo"
-  const [filterType, setFilterType] = useState("dont"); // default to "dont" matching Brand Kit Don'ts
+  const [filterType, setFilterType] = useState("dont"); // "dont" | "do"
 
   const groupInfo = LOGO_RULE_GROUPS.find((g) => g.id === activeGroup) || LOGO_RULE_GROUPS[0];
   const groupRules = LOGO_RULES.filter((r) => r.group === activeGroup);
 
   const dos = groupRules.filter((r) => r.type === "do");
   const donts = groupRules.filter((r) => r.type === "dont");
-
-  const displayedRules =
-    filterType === "all"
-      ? groupRules
-      : filterType === "do"
-        ? dos
-        : donts;
+  const displayedRules = filterType === "do" ? dos : donts;
 
   return (
     <div className="gen-widget-card logo-clearspace-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <ShieldCheck size={13} weight="bold" aria-hidden="true" /> BlueBook logo rules
-          </span>
           <h4 className="gen-widget-title">Logo Rules: Do&apos;s &amp; Don&apos;ts</h4>
           <p className="gen-widget-subtitle">
-            Official guidelines for The AIESEC Logo &amp; The AIESEC Human sourced from AIESEC BlueBook 2022
+            Official guidelines for The AIESEC Logo &amp; The AIESEC Human from AIESEC BlueBook 2022
           </p>
         </div>
 
-        {/* Group Selector: The AIESEC Logo vs The AIESEC Human */}
         <div className="gen-segmented-nav">
           {LOGO_RULE_GROUPS.map((g) => (
             <button
@@ -778,7 +772,7 @@ function LogoClearspaceWidget({ data }) {
         </div>
       </div>
 
-      {/* Filter Tabs: Don'ts, Do's, Semua */}
+      {/* Filter Tabs: Don'ts | Do's */}
       <div className="logo-widget-filter-bar">
         <div className="gen-segmented-nav">
           <button
@@ -786,39 +780,38 @@ function LogoClearspaceWidget({ data }) {
             className={`gen-segmented-btn ${filterType === "dont" ? "active" : ""}`}
             onClick={() => setFilterType("dont")}
           >
-            Don&apos;ts ({donts.length} Rules)
+            Don&apos;ts ({donts.length})
           </button>
           <button
             type="button"
             className={`gen-segmented-btn ${filterType === "do" ? "active" : ""}`}
             onClick={() => setFilterType("do")}
           >
-            Do&apos;s ({dos.length} Rules)
-          </button>
-          <button
-            type="button"
-            className={`gen-segmented-btn ${filterType === "all" ? "active" : ""}`}
-            onClick={() => setFilterType("all")}
-          >
-            All ({groupRules.length})
+            Do&apos;s ({dos.length})
           </button>
         </div>
-
-        <span className="logo-rules-head-meta">
-          {groupInfo.pages}
-        </span>
       </div>
 
-      {/* Grid of RuleCard components matching Brand Kit */}
-      <div className="logo-rules-grid">
-        {displayedRules.map((r) => (
-          <RuleCard key={r.id} rule={r} />
-        ))}
-      </div>
+      {/* Horizontal Carousel of RuleCard components */}
+      <BrandKitCardCarousel
+        items={displayedRules}
+        itemKey={(r) => r.id}
+        resetKey={`${activeGroup}-${filterType}`}
+        ariaLabel={`${groupInfo.label} ${filterType === "do" ? "Do's" : "Don'ts"} rules`}
+        className="chat-card-carousel chat-rule-carousel"
+        initialVisibleCount={2}
+        prevLabel="Previous logo rules"
+        nextLabel="Next logo rules"
+        headerLeft={
+          <h5 className="logo-rules-head-title" style={{ margin: 0, fontSize: "0.95rem" }}>
+            {filterType === "do" ? "Do's" : "Don'ts"}
+          </h5>
+        }
+        renderItem={(r) => <RuleCard rule={r} />}
+      />
 
-      {/* Master Assets Drive Link */}
       {guidelines.driveLink && (
-        <div className="logo-widget-footer" style={{ marginTop: "14px" }}>
+        <div className="logo-widget-footer">
           <a
             href={guidelines.driveLink}
             target="_blank"
@@ -834,14 +827,10 @@ function LogoClearspaceWidget({ data }) {
   );
 }
 
-// C. PRODUCT_GLOSSARY_WIDGET: Official Product Naming Linter Card
+// C. PRODUCT_GLOSSARY_WIDGET: Official Product Naming Slider Card
 function ProductGlossaryWidget({ data }) {
   const products = data?.products || [];
-  const [filter, setFilter] = useState(() => products[0]?.code || "GV");
   const [copiedCode, triggerCopy] = useTimedState(null, 2000);
-
-  const activeCode = products.some((p) => p.code === filter) ? filter : products[0]?.code;
-  const displayedProducts = activeCode ? products.filter((p) => p.code === activeCode) : products;
 
   const handleCopyBoilerplate = (code, text) => {
     navigator.clipboard.writeText(text);
@@ -852,91 +841,82 @@ function ProductGlossaryWidget({ data }) {
     <div className="gen-widget-card product-glossary-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <FileText size={13} weight="bold" aria-hidden="true" /> Product naming standards
-          </span>
           <h4 className="gen-widget-title">Product Naming Standards &amp; Boilerplates</h4>
           <p className="gen-widget-subtitle">
             Official naming vs common mistakes &amp; 1-click product boilerplate copy
           </p>
         </div>
-
-        <div className="gen-segmented-nav">
-          {products.map((p) => (
-            <button
-              key={p.code}
-              type="button"
-              className={`gen-segmented-btn ${activeCode === p.code ? "active" : ""}`}
-              onClick={() => setFilter(p.code)}
-            >
-              {p.code}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <div className="product-glossary-list">
-        {displayedProducts.map((p) => {
+      <BrandKitDeckSlider
+        className="chat-deck-slider product-deck-slider"
+        ariaLabel="Product naming standards"
+        prevLabel="Previous product"
+        nextLabel="Next product"
+        slides={products.map((p) => {
           const isCopied = copiedCode === p.code;
-          return (
-            <div key={p.code} className="product-linter-card">
-              <div className="product-card-top-row">
-                <div className="product-header-left">
-                  <span className={`product-code-pill ${p.code.toLowerCase()}`}>
-                    {p.code}
-                  </span>
-                  <span className="product-full-name">{p.name}</span>
+          return {
+            id: p.code,
+            label: p.code,
+            render: () => (
+              <div className="product-slide-body">
+                <div className="product-card-top-row">
+                  <div className="product-header-left">
+                    <span className={`product-code-pill ${p.code.toLowerCase()}`}>
+                      {p.code}
+                    </span>
+                    <span className="product-full-name">{p.name}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`btn-gen-copy ${isCopied ? "copied" : ""}`}
+                    onClick={() => handleCopyBoilerplate(p.code, p.boilerplate)}
+                    title="Copy official product description for proposals or captions"
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check size={12} /> Boilerplate Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={12} /> Copy Boilerplate
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  className={`btn-gen-copy ${isCopied ? "copied" : ""}`}
-                  onClick={() => handleCopyBoilerplate(p.code, p.boilerplate)}
-                  title="Copy official product description for proposals or captions"
-                >
-                  {isCopied ? (
-                    <>
-                      <Check size={12} /> Boilerplate Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} /> Copy Boilerplate
-                    </>
-                  )}
-                </button>
-              </div>
+                <p className="product-definition-text">{p.definition}</p>
 
-              <p className="product-definition-text">{p.definition}</p>
+                <div className="linter-comparison-grid">
+                  <div className="linter-col">
+                    <span className="linter-col-label official">
+                      <CheckCircle size={14} weight="fill" aria-hidden="true" /> Official Naming
+                    </span>
+                    <span className="official-naming-tag">
+                      {p.officialNaming || `${p.name} (${p.code})`}
+                    </span>
+                    <span className="linter-rule-note">{p.rule}</span>
+                  </div>
 
-              {/* Side-by-side Linter Comparison */}
-              <div className="linter-comparison-grid">
-                <div className="linter-col">
-                  <span className="linter-col-label official">
-                    <CheckCircle size={14} weight="fill" aria-hidden="true" /> Official Naming
-                  </span>
-                  <span className="official-naming-tag">
-                    {p.officialNaming || `${p.name} (${p.code})`}
-                  </span>
-                  <span className="linter-rule-note">{p.rule}</span>
-                </div>
-
-                <div className="linter-col">
-                  <span className="linter-col-label mistake">
-                    <WarningCircle size={14} weight="fill" aria-hidden="true" /> Common Mistakes (Avoid)
-                  </span>
-                  <div className="mistakes-badges-wrap">
-                    {(p.commonMistakes || []).map((m, mi) => (
-                      <span key={mi} className="mistake-badge">
-                        {m}
-                      </span>
-                    ))}
+                  <div className="linter-col">
+                    <span className="linter-col-label mistake">
+                      <WarningCircle size={14} weight="fill" aria-hidden="true" /> Common Mistakes (Avoid)
+                    </span>
+                    <div className="mistakes-badges-wrap">
+                      {(p.commonMistakes || []).map((m, mi) => (
+                        <span key={mi} className="mistake-badge">
+                          {m}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
+            ),
+          };
         })}
-      </div>
+      />
     </div>
   );
 }
@@ -968,9 +948,6 @@ function ApprovalPicWidget({ data }) {
     <div className="gen-widget-card approval-pic-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <CalendarBlank size={13} weight="bold" aria-hidden="true" /> Content approval flow
-          </span>
           <h4 className="gen-widget-title">Content Approval Flow &amp; PIC Contacts</h4>
           <p className="gen-widget-subtitle">
             Internal LC AiB filtering standards through national verification
@@ -996,7 +973,6 @@ function ApprovalPicWidget({ data }) {
       </div>
 
       <div className="approval-widget-content">
-        {/* Modern Connected Visual Stepper */}
         <div className="approval-stepper-wrapper">
           <Stepper
             value={activeStepIdx + 1}
@@ -1023,27 +999,43 @@ function ApprovalPicWidget({ data }) {
           </Stepper>
         </div>
 
-        {/* Active Step Detail Card */}
-        <div className="active-step-panel">
-          <div className="active-step-header">
-            <div>
-              <strong style={{ fontSize: "1.05rem", color: "var(--text-heading)" }}>
-                {activeStep.title}
-              </strong>
-            </div>
-          </div>
-          <p className="product-definition-text">{activeStep.description}</p>
-          <div className="active-step-checklist">
-            {(activeStep.checklist || []).map((ch, ci) => (
-              <div key={ci} className="active-step-checklist-item">
-                <CheckCircle size={14} weight="fill" aria-hidden="true" />
-                <span>{ch}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        {steps.length > 0 && (
+          <BrandKitDeckSlider
+            className="chat-deck-slider approval-step-slider"
+            ariaLabel="Approval workflow steps"
+            hideTabs
+            showDots
+            dotsAriaLabel="Approval workflow step dots"
+            activeIndex={activeStepIdx}
+            onSlideChange={setActiveStepIdx}
+            prevLabel="Previous approval step"
+            nextLabel="Next approval step"
+            barLeft={
+              <span className="approval-step-chip">
+                Step {activeStepIdx + 1} · {activeStep.timeline} · {activeStep.role}
+              </span>
+            }
+            slides={steps.map((st) => ({
+              id: `step-${st.step}`,
+              label: st.shortTitle || st.title,
+              render: () => (
+                <div className="active-step-panel">
+                  <strong className="active-step-title">{st.title}</strong>
+                  <p className="product-definition-text">{st.description}</p>
+                  <div className="active-step-checklist">
+                    {(st.checklist || []).map((ch, ci) => (
+                      <div key={ci} className="active-step-checklist-item">
+                        <CheckCircle size={14} weight="fill" aria-hidden="true" />
+                        <span>{ch}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ),
+            }))}
+          />
+        )}
 
-        {/* Escalation PIC Contacts Grid */}
         <div className="pic-contacts-grid">
           {contacts.map((c, idx) => (
             <div key={idx} className="pic-contact-card">
@@ -1054,17 +1046,9 @@ function ApprovalPicWidget({ data }) {
           ))}
         </div>
 
-        {/* Collapsible Template Preview */}
         <div className="approval-template-action-card">
           <div className="approval-template-top-row">
-            <span
-              style={{
-                fontSize: "0.85rem",
-                fontFamily: "var(--font-display)",
-                fontWeight: 800,
-                color: "var(--text-heading)",
-              }}
-            >
+            <span className="approval-template-label">
               Ready-to-Send WhatsApp Chat Format
             </span>
             <button
@@ -1368,7 +1352,6 @@ export default function Home() {
   // count as "updating" it.
   const skipPersistRef = useRef(false);
   const progress = useProgress();
-  const [theme, toggleTheme] = useTheme();
   const { islandClassName, islandProps } = useIslandCondense();
   const [toast, showToast] = useTimedState(null, 2800);
   const [copiedIndex, triggerCopiedIndex] = useTimedState(null, 2000);
@@ -2092,6 +2075,16 @@ export default function Home() {
     showToast("All history cleared.");
   };
 
+  const hasMobileMenu = Boolean(viewer.authenticated || messages.length > 0);
+  const mobileMenuItems = [
+    { key: "brand-kit", label: "Brand Kit", href: "/brand-kit" },
+    viewer.authenticated && viewer.isNewie && { key: "cta", label: "CTA", href: "/cta" },
+    viewer.authenticated && viewer.isMentor && { key: "mentor", label: "Mentor", href: "/mentor" },
+    viewer.authenticated && viewer.isAdmin && { key: "admin", label: "Admin", href: "/admin" },
+    { key: "history", label: "History", onClick: () => setHistoryOpen(true) },
+    messages.length > 0 && { key: "new-chat", label: "New Chat", onClick: startNewChat },
+  ].filter(Boolean);
+
   return (
     <div className="app-container has-supergraphic">
       <a href="#main-workspace" className="skip-to-content">
@@ -2102,11 +2095,14 @@ export default function Home() {
       <SupergraphicBackdrop className={isHomeEmpty ? "" : "is-chat"} />
 
       {/* Unified Fluid Island Header */}
-      <header className={`app-header ${islandClassName}`} {...islandProps}>
+      <header
+        className={`app-header ${islandClassName}${
+          hasMobileMenu ? " has-mobile-menu" : " has-mobile-menu-xs"
+        }`}
+        {...islandProps}
+      >
         <div className="brand-wrapper">
-          <Link href="/" className="portal-brand-link" aria-label="Minerva Home">
-            <MinervaWordmark size="sm" showMark={false} />
-          </Link>
+          <BrandThemeTrigger />
           {offlineInfo && (
             <span
               className="status-tag is-offline"
@@ -2115,15 +2111,6 @@ export default function Home() {
             >
               {offlineInfo.label}
             </span>
-          )}
-          {viewer.authenticated && viewer.email && (
-            <>
-              <span className="portal-brand-divider" aria-hidden="true">|</span>
-              <span className="portal-account-pill" title={viewer.email}>
-                <span className="portal-account-dot" aria-hidden="true" />
-                <span className="portal-account-email">{viewer.email}</span>
-              </span>
-            </>
           )}
         </div>
 
@@ -2154,7 +2141,7 @@ export default function Home() {
           <div className="island-util-group">
             <button
               type="button"
-              className="island-icon-btn"
+              className="island-icon-btn island-util-desktop"
               onClick={() => setHistoryOpen(true)}
               aria-label="Open conversation history"
               title="Open conversation history"
@@ -2165,7 +2152,7 @@ export default function Home() {
             {messages.length > 0 && (
               <button
                 type="button"
-                className="island-icon-btn"
+                className="island-icon-btn island-util-desktop"
                 onClick={startNewChat}
                 aria-label="Start a new chat"
                 title="Start a new chat"
@@ -2174,30 +2161,10 @@ export default function Home() {
               </button>
             )}
 
-            <button
-              type="button"
-              className="island-icon-btn is-square"
-              onClick={toggleTheme}
-              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-              title={theme === "light" ? "Dark Mode" : "Light Mode"}
-            >
-              {theme === "light" ? (
-                <Moon size={16} weight="regular" aria-hidden="true" />
-              ) : (
-                <Sun size={16} weight="regular" aria-hidden="true" />
-              )}
-            </button>
+            {mobileMenuItems.length > 0 && <MobileNavMenu items={mobileMenuItems} />}
 
             {viewer.authenticated ? (
-              <button
-                type="button"
-                className="island-icon-btn"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                title="Sign out"
-              >
-                <span>Sign Out</span>
-              </button>
+              <AccountMenu email={viewer.email} onSignOut={handleLogout} />
             ) : (
               <button
                 type="button"

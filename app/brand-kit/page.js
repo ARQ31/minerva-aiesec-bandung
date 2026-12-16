@@ -5,8 +5,6 @@ import Link from "next/link";
 import {
   Copy,
   Check,
-  Moon,
-  Sun,
   ShieldCheck,
   BookOpen,
   Users,
@@ -19,15 +17,13 @@ import {
   PRODUCT_TERMS,
   ESCALATION_CONTACTS,
 } from "@/lib/brand-data";
-import { MinervaWordmark } from "@/components/minerva-logo";
+import { BrandThemeTrigger } from "@/components/brand-theme-trigger";
 import { SupergraphicBackdrop } from "@/components/supergraphic-backdrop";
 import LogoRules from "@/components/logo-rules";
 import { BrandKitDeckSlider } from "@/components/brandkit-slider";
-import { useTheme } from "@/lib/use-theme";
 import { useIslandCondense } from "@/lib/use-island-condense";
 
 export default function BrandKitPage() {
-  const [theme, toggleTheme] = useTheme();
   const { islandClassName, islandProps } = useIslandCondense();
   const [copiedHex, setCopiedHex] = useState(null);
   const [toast, setToast] = useState(null);
@@ -67,9 +63,7 @@ export default function BrandKitPage() {
       {/* Unified Fluid Island Navigation */}
       <header className={`app-header ${islandClassName}`} {...islandProps}>
         <div className="brand-wrapper">
-          <Link href="/" className="portal-brand-link" aria-label="Minerva Home">
-            <MinervaWordmark size="sm" showMark={false} />
-          </Link>
+          <BrandThemeTrigger />
         </div>
 
         <span className="island-divider" aria-hidden="true" />
@@ -83,22 +77,6 @@ export default function BrandKitPage() {
               <span>Brand Kit</span>
             </Link>
           </nav>
-
-          <div className="island-util-group">
-            <button
-              type="button"
-              className="island-icon-btn is-square"
-              onClick={toggleTheme}
-              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-              title={theme === "light" ? "Dark Mode" : "Light Mode"}
-            >
-              {theme === "light" ? (
-                <Moon size={16} weight="regular" aria-hidden="true" />
-              ) : (
-                <Sun size={16} weight="regular" aria-hidden="true" />
-              )}
-            </button>
-          </div>
         </div>
       </header>
 
@@ -140,9 +118,9 @@ export default function BrandKitPage() {
                 </div>
               </div>
               <div className="bk-specimen-scale">
-                <div><strong>Lato (Primary Brand Font)</strong>: Body copy &amp; organizational text; <em>Lato Light</em> is mandatory for sub-messages (Brand Policy 6.6.2)</div>
-                <div><strong style={{ fontFamily: "var(--font-raleway)" }}>Raleway (Programs Font)</strong>: Official programs font &amp; AIESEC in Bandung main titles (Parahyangan Essence p. 7-8)</div>
-                <div><strong>Local Accents (Bandung)</strong>: <em>LT Staircase</em> (EwA) &amp; <em>Caveat</em> (ELD). Max 1 secondary font per design (AIDN 2025 slide 8)</div>
+                <div><strong>Lato (Primary Brand Font)</strong>: Body copy &amp; organizational text; <em>Lato Light</em> is mandatory for sub-messages (AIESEC Brand Policy)</div>
+                <div><strong style={{ fontFamily: "var(--font-raleway)" }}>Raleway (Programs Font)</strong>: Official programs font &amp; AIESEC in Bandung main titles (Parahyangan Essence v24.1)</div>
+                <div><strong>Local Accents (Bandung)</strong>: <em>LT Staircase</em> (EwA) &amp; <em>Caveat</em> (ELD). Max 1 secondary font per design (AIDN Brand Guidelines 2025)</div>
               </div>
             </article>
 
@@ -280,7 +258,7 @@ export default function BrandKitPage() {
                       <div className="bk-subpalette-header">
                         <h3 className="bk-subpalette-title">AIDN Initiatives Gradient Palettes</h3>
                         <p className="bk-subpalette-desc">
-                          Official gradient pairs for AIESEC in Indonesia EwA initiatives (AIDN Brand Guidelines 2025, slide 7).
+                          Official gradient pairs for AIESEC in Indonesia EwA initiatives (AIDN Brand Guidelines 2025).
                         </p>
                       </div>
                       <div className="bk-initiatives-grid">
@@ -327,7 +305,7 @@ export default function BrandKitPage() {
                       <div className="bk-subpalette-header">
                         <h3 className="bk-subpalette-title">AIESEC in Bandung Local Color Standards</h3>
                         <p className="bk-subpalette-desc">
-                          Entity-level pairs from Parahyangan Essence v24.1 (p. 23).
+                          Entity-level pairs from Parahyangan Essence v24.1.
                         </p>
                       </div>
                       <div className="bk-local-grid">

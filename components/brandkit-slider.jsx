@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 
 function prefersReducedMotion() {
   return (
@@ -10,7 +11,7 @@ function prefersReducedMotion() {
   );
 }
 
-function SliderNavControls({
+export function SliderNavControls({
   current,
   total,
   canPrev,
@@ -60,11 +61,25 @@ function SliderNavControls({
  * and Prev/Next steppers, collapsing inactive panel height at rest so shorter
  * panels do not inherit empty whitespace from taller panels.
  */
-export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections", className = "" }) {
+export function BrandKitDeckSlider({
+  slides = [],
+  ariaLabel = "Content sections",
+  className = "",
+  prevLabel = "Previous slide",
+  nextLabel = "Next slide",
+  activeIndex,
+  onSlideChange,
+  hideTabs = false,
+  barLeft = null,
+  showDots = false,
+  dotsAriaLabel = "Slides navigation",
+}) {
   const sliderId = useId();
   const total = slides.length;
+  const isControlled = typeof activeIndex === "number";
 
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [internalIdx, setInternalIdx] = useState(0);
+  const activeIdx = isControlled ? activeIndex : internalIdx;
   const [isSliding, setIsSliding] = useState(false);
   const [trackHeight, setTrackHeight] = useState(null);
   const [announcement, setAnnouncement] = useState("");
@@ -78,7 +93,8 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
   const settleTimerRef = useRef(null);
   const rafRef = useRef(0);
 
-  const safeActiveIdx = total > 0 ? Math.min(activeIdx, total - 1) : 0;
+  const safeActiveIdx = total > 0 ? Math.max(0, Math.min(activeIdx, total - 1)) : 0;
+  const prevControlledIdxRef = useRef(safeActiveIdx);
 
   const clearTimers = useCallback(() => {
     if (settleTimerRef.current) {
@@ -96,7 +112,7 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
     setIsSliding(false);
     setTrackHeight(null);
     if (typeof idx === "number" && slides[idx]) {
-      setAnnouncement(`${slides[idx].label}, slide ${idx + 1} of ${total}`);
+      setAnnouncement(`${slides[idx].label || `Slide ${idx + 1}`}, slide ${idx + 1} of ${total}`);
     }
   }, [slides, total]);
 
@@ -140,7 +156,9 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
 
       if (!track || !nextEl || prefersReducedMotion()) {
         pendingIdxRef.current = null;
-        setActiveIdx(clamped);
+        if (!isControlled) setInternalIdx(clamped);
+        prevControlledIdxRef.current = clamped;
+        onSlideChange?.(clamped);
         setIsSliding(false);
         setTrackHeight(null);
         if (track && nextEl) {
@@ -148,7 +166,7 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
           track.scrollTo({ left: offset, behavior: "auto" });
         }
         if (slides[clamped]) {
-          setAnnouncement(`${slides[clamped].label}, slide ${clamped + 1} of ${total}`);
+          setAnnouncement(`${slides[clamped].label || `Slide ${clamped + 1}`}, slide ${clamped + 1} of ${total}`);
         }
         return;
       }
@@ -157,7 +175,9 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
       pendingIdxRef.current = clamped;
       setTrackHeight(fromH || null);
       setIsSliding(true);
-      setActiveIdx(clamped);
+      if (!isControlled) setInternalIdx(clamped);
+      prevControlledIdxRef.current = clamped;
+      onSlideChange?.(clamped);
 
       requestAnimationFrame(() => {
         const targetH = nextEl.scrollHeight;
@@ -172,8 +192,32 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
         settleAtIndex(clamped);
       }, 420);
     },
-    [clearTimers, safeActiveIdx, settleAtIndex, slides, total]
+    [clearTimers, isControlled, onSlideChange, safeActiveIdx, settleAtIndex, slides, total]
   );
+
+  useEffect(() => {
+    if (!isControlled) return;
+    if (prevControlledIdxRef.current === safeActiveIdx) return;
+    prevControlledIdxRef.current = safeActiveIdx;
+    const track = trackRef.current;
+    const nextEl = slideRefs.current[safeActiveIdx];
+    if (!track || !nextEl) return;
+    if (prefersReducedMotion()) {
+      const offset = nextEl.offsetLeft - track.offsetLeft;
+      track.scrollTo({ left: offset, behavior: "auto" });
+      return;
+    }
+    const trackRect = track.getBoundingClientRect();
+    const slideRect = nextEl.getBoundingClientRect();
+    const left = track.scrollLeft + (slideRect.left - trackRect.left);
+    pendingIdxRef.current = safeActiveIdx;
+    setIsSliding(true);
+    track.scrollTo({ left, behavior: "smooth" });
+    clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = setTimeout(() => {
+      settleAtIndex(safeActiveIdx);
+    }, 420);
+  }, [isControlled, safeActiveIdx, settleAtIndex]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -182,7 +226,12 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
     const finalize = () => {
       if (pendingIdxRef.current !== null) return;
       const nearest = computeNearestSlide();
-      setActiveIdx((prev) => (prev === nearest ? prev : nearest));
+      if (!isControlled) {
+        setInternalIdx((prev) => (prev === nearest ? prev : nearest));
+      } else if (nearest !== prevControlledIdxRef.current) {
+        prevControlledIdxRef.current = nearest;
+        onSlideChange?.(nearest);
+      }
       settleAtIndex(nearest);
     };
 
@@ -198,7 +247,12 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
         rafRef.current = requestAnimationFrame(() => {
           rafRef.current = 0;
           const nearest = computeNearestSlide();
-          setActiveIdx((prev) => (prev === nearest ? prev : nearest));
+          if (!isControlled) {
+            setInternalIdx((prev) => (prev === nearest ? prev : nearest));
+          } else if (nearest !== prevControlledIdxRef.current) {
+            prevControlledIdxRef.current = nearest;
+            onSlideChange?.(nearest);
+          }
         });
       }
       clearTimeout(settleTimerRef.current);
@@ -210,7 +264,7 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
       track.removeEventListener("scroll", onScroll);
       clearTimers();
     };
-  }, [clearTimers, computeNearestSlide, settleAtIndex, total]);
+  }, [clearTimers, computeNearestSlide, isControlled, onSlideChange, settleAtIndex, total]);
 
   const handleTabKeyDown = (e, idx) => {
     if (e.key === "ArrowRight") {
@@ -233,46 +287,52 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
   return (
     <div className={`bk-deck-slider ${className}`.trim()} aria-roledescription="carousel" aria-label={ariaLabel}>
       <div className="bk-slider-bar">
-        <div className="bk-slider-tabs" role="tablist" aria-label={ariaLabel}>
-          {slides.map((slide, idx) => {
-            const isSelected = idx === safeActiveIdx;
-            return (
-              <button
-                key={slide.id}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={`${sliderId}-tab-${slide.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`${sliderId}-panel-${slide.id}`}
-                tabIndex={isSelected ? 0 : -1}
-                className={`bk-slider-tab${isSelected ? " is-active" : ""}`}
-                onClick={() => goToSlide(idx)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              >
-                <span>{slide.label}</span>
-                {slide.count !== undefined && (
-                  <span className="bk-slider-tab-count">{slide.count}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {!hideTabs ? (
+          <div className="bk-slider-tabs" role="tablist" aria-label={ariaLabel}>
+            {slides.map((slide, idx) => {
+              const isSelected = idx === safeActiveIdx;
+              return (
+                <button
+                  key={slide.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`${sliderId}-tab-${slide.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`${sliderId}-panel-${slide.id}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  className={`bk-slider-tab${isSelected ? " is-active" : ""}`}
+                  onClick={() => goToSlide(idx)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                >
+                  <span>{slide.label}</span>
+                  {slide.count !== undefined && (
+                    <span className="bk-slider-tab-count">{slide.count}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          barLeft && <div className="bk-slider-bar-left">{barLeft}</div>
+        )}
 
-        <SliderNavControls
-          current={safeActiveIdx + 1}
-          total={total}
-          canPrev={safeActiveIdx > 0}
-          canNext={safeActiveIdx < total - 1}
-          onPrev={() => goToSlide(safeActiveIdx - 1, { fromControl: "prev" })}
-          onNext={() => goToSlide(safeActiveIdx + 1, { fromControl: "next" })}
-          prevLabel="Previous color palette"
-          nextLabel="Next color palette"
-          prevRef={prevBtnRef}
-          nextRef={nextBtnRef}
-        />
+        {total > 1 && (
+          <SliderNavControls
+            current={safeActiveIdx + 1}
+            total={total}
+            canPrev={safeActiveIdx > 0}
+            canNext={safeActiveIdx < total - 1}
+            onPrev={() => goToSlide(safeActiveIdx - 1, { fromControl: "prev" })}
+            onNext={() => goToSlide(safeActiveIdx + 1, { fromControl: "next" })}
+            prevLabel={prevLabel}
+            nextLabel={nextLabel}
+            prevRef={prevBtnRef}
+            nextRef={nextBtnRef}
+          />
+        )}
       </div>
 
       <span className="sr-only" aria-live="polite">
@@ -296,8 +356,10 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
                 slideRefs.current[idx] = el;
               }}
               id={`${sliderId}-panel-${slide.id}`}
-              role="tabpanel"
-              aria-labelledby={`${sliderId}-tab-${slide.id}`}
+              role={hideTabs ? "group" : "tabpanel"}
+              aria-labelledby={hideTabs ? undefined : `${sliderId}-tab-${slide.id}`}
+              aria-roledescription={hideTabs ? "slide" : undefined}
+              aria-label={hideTabs ? slide.label || `Slide ${idx + 1} of ${total}` : undefined}
               aria-hidden={!isActive && !isSliding ? true : undefined}
               className={`bk-slider-slide${isActive ? " is-active" : ""}`}
             >
@@ -306,6 +368,21 @@ export function BrandKitDeckSlider({ slides = [], ariaLabel = "Content sections"
           );
         })}
       </div>
+
+      {showDots && total > 1 && (
+        <div className="bk-carousel-dots" aria-label={dotsAriaLabel}>
+          {slides.map((slide, idx) => (
+            <button
+              key={slide.id || idx}
+              type="button"
+              className={`bk-carousel-dot${idx === safeActiveIdx ? " is-active" : ""}${slide.dotTone ? ` is-${slide.dotTone}` : ""}`}
+              onClick={() => goToSlide(idx)}
+              aria-label={`Go to ${slide.label || `slide ${idx + 1}`} (${idx + 1} of ${total})`}
+              aria-current={idx === safeActiveIdx ? "true" : undefined}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -323,13 +400,16 @@ export function BrandKitCardCarousel({
   resetKey = "",
   headerLeft = null,
   className = "",
+  initialVisibleCount = 3,
+  prevLabel,
+  nextLabel,
 }) {
   const trackRef = useRef(null);
   const rafRef = useRef(0);
   const [navState, setNavState] = useState({
-    canScroll: items.length > 3,
+    canScroll: items.length > initialVisibleCount,
     pageIdx: 0,
-    pageCount: Math.max(1, Math.ceil(items.length / 3)),
+    pageCount: Math.max(1, Math.ceil(items.length / Math.max(1, initialVisibleCount))),
   });
 
   const recomputeNav = useCallback(() => {
@@ -422,26 +502,28 @@ export function BrandKitCardCarousel({
 
   return (
     <div
-      className={`bk-card-carousel ${items.length <= 3 ? "is-compact" : ""} ${className}`.trim()}
+      className={`bk-card-carousel ${items.length <= initialVisibleCount ? "is-compact" : ""} ${className}`.trim()}
       aria-roledescription="carousel"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
     >
-      <div className="bk-card-carousel-bar">
-        <div className="bk-card-carousel-head">{headerLeft}</div>
-        {navState.canScroll && (
-          <SliderNavControls
-            current={navState.pageIdx + 1}
-            total={navState.pageCount}
-            canPrev={navState.pageIdx > 0}
-            canNext={navState.pageIdx < navState.pageCount - 1}
-            onPrev={() => scrollToPage(navState.pageIdx - 1)}
-            onNext={() => scrollToPage(navState.pageIdx + 1)}
-            prevLabel={`Previous ${ariaLabel}`}
-            nextLabel={`Next ${ariaLabel}`}
-          />
-        )}
-      </div>
+      {(headerLeft || navState.canScroll) && (
+        <div className="bk-card-carousel-bar">
+          <div className="bk-card-carousel-head">{headerLeft}</div>
+          {navState.canScroll && (
+            <SliderNavControls
+              current={navState.pageIdx + 1}
+              total={navState.pageCount}
+              canPrev={navState.pageIdx > 0}
+              canNext={navState.pageIdx < navState.pageCount - 1}
+              onPrev={() => scrollToPage(navState.pageIdx - 1)}
+              onNext={() => scrollToPage(navState.pageIdx + 1)}
+              prevLabel={prevLabel || `Previous ${ariaLabel}`}
+              nextLabel={nextLabel || `Next ${ariaLabel}`}
+            />
+          )}
+        </div>
+      )}
 
       <div ref={trackRef} className="bk-card-strip" tabIndex={0} aria-label={ariaLabel}>
         {items.map((item, idx) => (

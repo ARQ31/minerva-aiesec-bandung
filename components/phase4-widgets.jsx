@@ -3,7 +3,7 @@
 // Approval request to the PIC: editable message, opened in WhatsApp by the
 // newie. Nothing is sent by Minerva; WhatsApp sends only after they press Send.
 import { useState, useId } from "react";
-import { PaperPlaneTilt, ChatCircleDots } from "@phosphor-icons/react";
+import { PaperPlaneTilt } from "@phosphor-icons/react";
 import { PICS, MAX_WA_TEXT } from "../lib/approval-request";
 
 export function ApprovalSendWidget({ data }) {
@@ -21,9 +21,6 @@ export function ApprovalSendWidget({ data }) {
     <div className="gen-widget-card approval-send-widget">
       <div className="gen-widget-header">
         <div className="gen-widget-title-group">
-          <span className="gen-widget-badge">
-            <ChatCircleDots size={13} weight="bold" /> Send to PIC
-          </span>
           <h4 className="gen-widget-title">Content Approval Request</h4>
           <p className="gen-widget-subtitle">Review and edit first. The message is only sent after you press Send in WhatsApp.</p>
         </div>
