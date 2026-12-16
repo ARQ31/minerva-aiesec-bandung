@@ -12473,7 +12473,155 @@ body:has(.has-supergraphic) {
 }
 
 .app-header.is-island .island-icon-btn.is-square {
-  width: 34px;
+  width: 32px;
+}
+
+/* Minimalist Underline Header Options + 4-Color UI Palette Hover (All Pages) */
+.app-header.is-island .island-nav-link,
+.app-header.is-island .island-icon-btn,
+.app-header.portal-dock.is-island .portal-nav-link,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost {
+  position: relative;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 9px;
+  font-weight: 700;
+  color: var(--text-heading);
+  --nav-accent: #7270f5;
+  --nav-ink: #4f46e5;
+  transition: color 0.2s var(--ease-fluid), transform 0.2s var(--ease-fluid);
+}
+
+.app-header.is-island .island-icon-btn.is-square,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn {
+  width: 32px;
+  padding: 0;
+}
+
+.app-header.is-island .island-nav-link::after,
+.app-header.is-island .island-icon-btn::after,
+.app-header.portal-dock.is-island .portal-nav-link::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(10, 54, 157, 0.16);
+  transform: scaleX(0.76);
+  opacity: 0.72;
+  transition:
+    transform 0.24s var(--ease-fluid),
+    background-color 0.2s var(--ease-fluid),
+    height 0.2s var(--ease-fluid),
+    opacity 0.2s var(--ease-fluid);
+}
+
+[data-theme="dark"] .app-header.is-island .island-nav-link::after,
+[data-theme="dark"] .app-header.is-island .island-icon-btn::after,
+[data-theme="dark"] .app-header.portal-dock.is-island .portal-nav-link::after,
+[data-theme="dark"] .app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn::after,
+[data-theme="dark"] .app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost::after {
+  background: rgba(148, 163, 184, 0.24);
+}
+
+.app-header.is-island .island-nav-link:hover,
+.app-header.is-island .island-nav-link:focus-visible,
+.app-header.is-island .island-nav-link.is-active,
+.app-header.is-island .island-icon-btn:hover,
+.app-header.is-island .island-icon-btn:focus-visible,
+.app-header.portal-dock.is-island .portal-nav-link:hover,
+.app-header.portal-dock.is-island .portal-nav-link:focus-visible,
+.app-header.portal-dock.is-island .portal-nav-link.is-active,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn:hover,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn:focus-visible,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost:hover:not(:disabled),
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost:focus-visible {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--nav-ink);
+}
+
+.app-header.is-island .island-nav-link:hover::after,
+.app-header.is-island .island-nav-link:focus-visible::after,
+.app-header.is-island .island-nav-link.is-active::after,
+.app-header.is-island .island-icon-btn:hover::after,
+.app-header.is-island .island-icon-btn:focus-visible::after,
+.app-header.portal-dock.is-island .portal-nav-link:hover::after,
+.app-header.portal-dock.is-island .portal-nav-link:focus-visible::after,
+.app-header.portal-dock.is-island .portal-nav-link.is-active::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn:hover::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-icon-btn:focus-visible::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost:hover:not(:disabled)::after,
+.app-header.portal-dock.is-island .portal-topbar-actions .portal-btn-ghost:focus-visible::after {
+  background: var(--nav-accent);
+  transform: scaleX(1);
+  opacity: 1;
+  height: 2.5px;
+}
+
+/* 4-Color UI Palette Rotation (#7270F5, #F76E45, #7AE5C9, #FFBB02) */
+.island-nav-group > :nth-child(4n+1),
+.portal-nav > :nth-child(4n+1),
+.island-util-group > :nth-child(4n+4):not(.island-cta-btn) {
+  --nav-accent: #7270f5;
+  --nav-ink: #4f46e5;
+}
+
+.island-nav-group > :nth-child(4n+2),
+.portal-nav > :nth-child(4n+2),
+.island-util-group > :nth-child(4n+3):not(.island-cta-btn),
+.app-header.portal-dock.is-island .portal-topbar-actions > form .portal-btn-ghost {
+  --nav-accent: #f76e45;
+  --nav-ink: #d94821;
+}
+
+.island-nav-group > :nth-child(4n+3),
+.portal-nav > :nth-child(4n+3),
+.island-util-group > :nth-child(4n+1):not(.island-cta-btn) {
+  --nav-accent: #7ae5c9;
+  --nav-ink: #0d9473;
+}
+
+.island-nav-group > :nth-child(4n+4),
+.portal-nav > :nth-child(4n+4),
+.island-util-group > :nth-child(4n+2):not(.island-cta-btn),
+.app-header.portal-dock.is-island .portal-topbar-actions > .portal-icon-btn {
+  --nav-accent: #ffbb02;
+  --nav-ink: #b45309;
+}
+
+[data-theme="dark"] .island-nav-group > :nth-child(4n+1),
+[data-theme="dark"] .portal-nav > :nth-child(4n+1),
+[data-theme="dark"] .island-util-group > :nth-child(4n+4):not(.island-cta-btn) {
+  --nav-ink: #a5a4ff;
+}
+
+[data-theme="dark"] .island-nav-group > :nth-child(4n+2),
+[data-theme="dark"] .portal-nav > :nth-child(4n+2),
+[data-theme="dark"] .island-util-group > :nth-child(4n+3):not(.island-cta-btn),
+[data-theme="dark"] .app-header.portal-dock.is-island .portal-topbar-actions > form .portal-btn-ghost {
+  --nav-ink: #ff8f6b;
+}
+
+[data-theme="dark"] .island-nav-group > :nth-child(4n+3),
+[data-theme="dark"] .portal-nav > :nth-child(4n+3),
+[data-theme="dark"] .island-util-group > :nth-child(4n+1):not(.island-cta-btn) {
+  --nav-ink: #7ae5c9;
+}
+
+[data-theme="dark"] .island-nav-group > :nth-child(4n+4),
+[data-theme="dark"] .portal-nav > :nth-child(4n+4),
+[data-theme="dark"] .island-util-group > :nth-child(4n+2):not(.island-cta-btn),
+[data-theme="dark"] .app-header.portal-dock.is-island .portal-topbar-actions > .portal-icon-btn {
+  --nav-ink: #ffd24d;
 }
 
 .island-condensed-dot {
@@ -12496,13 +12644,6 @@ body:has(.has-supergraphic) {
 }
 
 [data-theme="dark"] .has-supergraphic .minerva-wordmark-spark {
-  color: var(--sg-mint);
-}
-
-[data-theme="dark"] .has-supergraphic .app-header.is-island .island-nav-link:hover,
-[data-theme="dark"] .has-supergraphic .app-header.is-island .island-nav-link.is-active,
-[data-theme="dark"] .has-supergraphic .app-header.is-island .island-icon-btn:hover {
-  border-color: var(--sg-mint);
   color: var(--sg-mint);
 }
 
@@ -12798,8 +12939,7 @@ body:has(.has-supergraphic) {
 }
 
 [data-theme="dark"] .portal-root.has-supergraphic .portal-hero-kicker,
-[data-theme="dark"] .portal-root.has-supergraphic .portal-shell.is-gate .portal-hero-kicker,
-[data-theme="dark"] .portal-root.has-supergraphic .portal-nav-link.is-active {
+[data-theme="dark"] .portal-root.has-supergraphic .portal-shell.is-gate .portal-hero-kicker {
   color: var(--sg-mint);
 }
 
