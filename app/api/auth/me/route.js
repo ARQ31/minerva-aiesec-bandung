@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { SESSION_COOKIE, readCookie } from "../../../../lib/admin-auth";
+import { getViewer } from "../../../../lib/cta/service";
+import { rateLimit, getClientIp } from "../../../../lib/rate-limit";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request) {
+  const limit = rateLimit(`me:${getClientIp(request)}`, { limit: 60 });
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Terlalu banyak permintaan." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+    );
+  }
+  const cookieValue = readCookie(request, SESSION_COOKIE);
+  const viewer = await getViewer(cookieValue);
+  return NextResponse.json(
+    {
+      authenticated: Boolean(viewer.email),
+      email: viewer.email || null,
+      isNewie: Boolean(viewer.newie),
+      isMentor: Boolean(viewer.isMentor),
+      isAdmin: Boolean(viewer.isAdmin),
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}

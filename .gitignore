@@ -1,0 +1,48 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.next-dev/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# AI agent local tooling & skills
+.agents/
+.claude/
+.codegraph/
+skills-lock.json
+
+# Large reference sources, unrelated repos, legacy archives & internal planning docs
+Source Database/
+obsidian-prism/
+flows/
+docs/
+PRD-*.md
