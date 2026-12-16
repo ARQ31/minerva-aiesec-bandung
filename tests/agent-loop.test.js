@@ -188,46 +188,46 @@ describe("runAgent", () => {
 });
 
 describe("persona language mirroring & repeat escalation", () => {
-  it("buildSystemPrompt enables ID/EN mirroring and repeat escalation with zero-emoji guardrail", () => {
+  it("buildSystemPrompt enables ID/EN mirroring and mandatory hard roast escalation with zero-emoji guardrail", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain("LANGUAGE MIRRORING");
-    expect(prompt).toContain("REPEAT QUESTION ROAST ESCALATION");
+    expect(prompt).toContain("MANDATORY HARD GEN-Z ROAST MODE");
     expect(prompt).toContain("STRICT ZERO-EMOJI RULE");
   });
 
-  it("countRepeatedUserTurns detects repeated questions and ignores distinct follow-ups or short replies", () => {
+  it("countRepeatedUserTurns detects repeated and paraphrased questions while ignoring distinct follow-ups", () => {
     const history = [
       { role: "user", content: "Apa warna utama AIESEC?" },
       { role: "assistant", content: "AIESEC Blue #037EF3." },
     ];
     expect(countRepeatedUserTurns("Apa warna utama AIESEC?", history)).toBe(1);
-    expect(countRepeatedUserTurns("apa warna utama aiesec ya?", history)).toBe(1);
+    expect(countRepeatedUserTurns("warna utama aiesec apa sih min?", history)).toBe(1);
     expect(countRepeatedUserTurns("Apa warna sekunder AIESEC?", history)).toBe(0);
     expect(countRepeatedUserTurns("lanjut?", history)).toBe(0);
 
     const twoRepeats = [
       ...history,
-      { role: "user", content: "apa warna utama aiesec?" },
-      { role: "assistant", content: "Udah dijawab barusan." },
+      { role: "user", content: "warna utama aiesec apa ya?" },
+      { role: "assistant", content: "Baru dijawab barusan." },
     ];
-    expect(countRepeatedUserTurns("Apa warna utama AIESEC?", twoRepeats)).toBe(2);
+    expect(countRepeatedUserTurns("min warna utama aiesec apa dong?", twoRepeats)).toBe(2);
   });
 
-  it("runAgent appends REPEAT CONTEXT into the primary system message without shifting message roles", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(streamResponse(textChunks("Serius nanya lagi? Nih #037EF3.")));
+  it("runAgent appends Level 3+ MANDATORY HARD ROAST context into the primary system message", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(streamResponse(textChunks("Goblok banget sih lu, nih #037EF3.")));
     vi.stubGlobal("fetch", fetchMock);
 
     const history = [
       { role: "user", content: "Apa warna utama AIESEC?" },
       { role: "assistant", content: "AIESEC Blue #037EF3." },
-      { role: "user", content: "apa warna utama aiesec?" },
-      { role: "assistant", content: "Baru dijelasin lho, #037EF3." },
+      { role: "user", content: "warna utama aiesec apa sih?" },
+      { role: "assistant", content: "Scroll napah, #037EF3." },
     ];
 
-    await runAgent({ message: "Apa warna utama AIESEC?", history, config: CONFIG });
+    await runAgent({ message: "Apa warna utama AIESEC dong?", history, config: CONFIG });
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages;
     expect(sent.map((m) => m.role)).toEqual(["system", "user", "assistant", "user", "assistant", "user"]);
     expect(sent[0].content).toContain("[REPEAT CONTEXT:");
-    expect(sent[0].content).toContain("Level 3+");
+    expect(sent[0].content).toContain("Level 3+ MANDATORY HARD ROAST");
   });
 });
