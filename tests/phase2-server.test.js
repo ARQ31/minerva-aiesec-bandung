@@ -28,8 +28,8 @@ describe("sanitizeHistory", () => {
     expect(sanitizeHistory(undefined)).toEqual([]);
   });
 
-  it("keeps the last 6 messages, 1500 chars each, 6000 total", () => {
-    const many = Array.from({ length: 10 }, (_, i) => ({
+  it("keeps the last 12 messages, 1500 chars each, 6000 total", () => {
+    const many = Array.from({ length: 16 }, (_, i) => ({
       role: i % 2 ? "assistant" : "user",
       content: String(i).repeat(2000),
     }));
@@ -37,7 +37,7 @@ describe("sanitizeHistory", () => {
     expect(out.length).toBeLessThanOrEqual(HISTORY_LIMITS.maxMessages);
     expect(out.every((m) => m.content.length <= 1500)).toBe(true);
     expect(out.reduce((n, m) => n + m.content.length, 0)).toBeLessThanOrEqual(6000);
-    expect(out.at(-1).content.startsWith("9")).toBe(true);
+    expect(out.at(-1).content.startsWith("15")).toBe(true);
   });
 });
 

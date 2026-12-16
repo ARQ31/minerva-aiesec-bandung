@@ -188,10 +188,10 @@ describe("runAgent", () => {
 });
 
 describe("persona language mirroring & repeat escalation", () => {
-  it("buildSystemPrompt enables ID/EN mirroring and mandatory hard roast escalation with zero-emoji guardrail", () => {
+  it("buildSystemPrompt enables ID/EN mirroring and 5-level progressive roast with zero-emoji guardrail", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain("LANGUAGE MIRRORING");
-    expect(prompt).toContain("MANDATORY HARD GEN-Z ROAST MODE");
+    expect(prompt).toContain("UNFILTERED COMEDIC MAX-RAGE MODE");
     expect(prompt).toContain("STRICT ZERO-EMOJI RULE");
   });
 
@@ -213,21 +213,41 @@ describe("persona language mirroring & repeat escalation", () => {
     expect(countRepeatedUserTurns("min warna utama aiesec apa dong?", twoRepeats)).toBe(2);
   });
 
-  it("runAgent appends Level 3+ MANDATORY HARD ROAST context into the primary system message", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(streamResponse(textChunks("Goblok banget sih lu, nih #037EF3.")));
+  it("runAgent escalates REPEAT CONTEXT across Level 3, Level 4, and Level 5+ MAX RAGE", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(streamResponse(textChunks("Goblok banget sih lu, #037EF3.")))
+      .mockResolvedValueOnce(streamResponse(textChunks("Anjing dongo amat, #037EF3.")))
+      .mockResolvedValueOnce(streamResponse(textChunks("Bangsat batu banget, #037EF3.")));
     vi.stubGlobal("fetch", fetchMock);
 
-    const history = [
+    const twoRepeats = [
       { role: "user", content: "Apa warna utama AIESEC?" },
       { role: "assistant", content: "AIESEC Blue #037EF3." },
       { role: "user", content: "warna utama aiesec apa sih?" },
       { role: "assistant", content: "Scroll napah, #037EF3." },
     ];
+    await runAgent({ message: "Apa warna utama AIESEC dong?", history: twoRepeats, config: CONFIG });
+    const sent3 = JSON.parse(fetchMock.mock.calls[0][1].body).messages;
+    expect(sent3.map((m) => m.role)).toEqual(["system", "user", "assistant", "user", "assistant", "user"]);
+    expect(sent3[0].content).toContain("Trigger Level 3 HARD ROAST");
 
-    await runAgent({ message: "Apa warna utama AIESEC dong?", history, config: CONFIG });
-    const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages;
-    expect(sent.map((m) => m.role)).toEqual(["system", "user", "assistant", "user", "assistant", "user"]);
-    expect(sent[0].content).toContain("[REPEAT CONTEXT:");
-    expect(sent[0].content).toContain("Level 3+ MANDATORY HARD ROAST");
+    const threeRepeats = [
+      ...twoRepeats,
+      { role: "user", content: "Apa warna utama AIESEC dong?" },
+      { role: "assistant", content: "Goblok banget sih lu, #037EF3." },
+    ];
+    await runAgent({ message: "min warna utama aiesec apa?", history: threeRepeats, config: CONFIG });
+    const sent4 = JSON.parse(fetchMock.mock.calls[1][1].body).messages;
+    expect(sent4[0].content).toContain("Trigger Level 4 HEAVY RAGE ROAST");
+
+    const fourRepeats = [
+      ...threeRepeats,
+      { role: "user", content: "min warna utama aiesec apa?" },
+      { role: "assistant", content: "Anjing dongo amat, #037EF3." },
+    ];
+    await runAgent({ message: "warna utama aiesec apaan sih?", history: fourRepeats, config: CONFIG });
+    const sent5 = JSON.parse(fetchMock.mock.calls[2][1].body).messages;
+    expect(sent5[0].content).toContain("Trigger Level 5+ MAX RAGE ROAST");
   });
 });
