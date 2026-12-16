@@ -12196,6 +12196,10 @@ body:has(.has-supergraphic) {
   color: #0b1526;
 }
 
+.brandkit-page-container .mb-tile-hero-content {
+  margin-block: auto;
+}
+
 /* Interlocking 2-piece supergraphic collage on right side of Brand Kit hero tile */
 .mb-hero-sg-top {
   position: absolute;
@@ -12213,9 +12217,9 @@ body:has(.has-supergraphic) {
 
 .mb-hero-sg {
   position: absolute;
-  right: 64px;
-  bottom: -52px;
-  width: clamp(170px, 18.5vw, 245px);
+  right: clamp(190px, 19.5vw, 255px);
+  bottom: -46px;
+  width: clamp(150px, 16vw, 220px);
   aspect-ratio: 471 / 565;
   z-index: 0;
   pointer-events: none;
@@ -12258,16 +12262,30 @@ body:has(.has-supergraphic) {
   }
 }
 
+@media (max-width: 920px) {
+  .mb-hero-sg-top {
+    width: 155px;
+    top: -28px;
+    right: -20px;
+  }
+
+  .mb-hero-sg {
+    width: 140px;
+    right: 142px;
+    bottom: -40px;
+  }
+}
+
 @media (max-width: 768px) {
   .mb-hero-sg-top {
     display: none;
   }
 
   .mb-hero-sg {
-    width: 145px;
-    right: -46px;
-    bottom: -38px;
-    opacity: 0.85;
+    width: 135px;
+    right: -44px;
+    bottom: -36px;
+    opacity: 0.55;
   }
 }
 
