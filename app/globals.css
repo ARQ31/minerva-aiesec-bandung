@@ -13172,7 +13172,7 @@ body:has(.has-supergraphic) {
     justify-content: center;
   }
   .app-header.is-island {
-    padding: 4px 7px 4px 11px;
+    padding: 4px 10px;
   }
 
   .app-header.is-island .island-divider {
@@ -13181,14 +13181,10 @@ body:has(.has-supergraphic) {
 
   .app-header.is-island .header-actions {
     max-width: none;
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
-    justify-content: flex-start;
+    justify-content: flex-end;
     gap: 4px;
-  }
-
-  .app-header.is-island .header-actions > :first-child {
-    margin-left: auto;
   }
 
   .app-header.is-island .island-nav-group,
@@ -13237,8 +13233,9 @@ body:has(.has-supergraphic) {
 
 @media (max-width: 440px) {
   .app-header.is-island {
-    width: calc(100% - 12px);
-    padding: 4px 7px 4px 10px;
+    width: fit-content;
+    max-width: calc(100% - 12px);
+    padding: 4px 10px;
   }
 
   .app-header.is-island .minerva-wordmark-label {
@@ -13280,7 +13277,7 @@ body:has(.has-supergraphic) {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 340px) {
   .app-header.is-island.has-mobile-menu-xs .island-nav-group,
   .app-header.is-island.has-mobile-menu-xs .island-util-desktop {
     display: none;

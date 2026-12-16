@@ -457,5 +457,8 @@ describe("Portal UI SSR rendering contracts", () => {
     expect(css).toMatch(/\.has-supergraphic\s+\.mb-btn-royal\s*\{[^}]*background:\s*var\(--sg-mint\);[^}]*color:\s*#0b1526;/s);
     expect(css).toMatch(/\.sg-piece-tl\s*\{[^}]*width:\s*clamp\(/);
     expect(css).not.toMatch(/\.sg-piece-tl,\s*[\r\n\s]*\.sg-piece-bl\s*\{[^}]*display:\s*none;/);
+    expect(css).not.toContain(".app-header.is-island .header-actions > :first-child");
+    expect(css).toMatch(/@media\s*\(max-width:\s*440px\)\s*\{\s*\.app-header\.is-island\s*\{[^}]*width:\s*fit-content;/);
+    expect(css).toMatch(/@media\s*\(max-width:\s*340px\)\s*\{[^}]*\.has-mobile-menu-xs/);
   });
 });
