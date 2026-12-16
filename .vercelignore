@@ -5,19 +5,14 @@
 .env*.local
 coverage
 
-# Reference source PDFs and local documentation/tooling (not imported at build/runtime)
+# Reference source PDFs and non-runtime files
 Source Database
 docs
 flows
-obsidian-prism
 scripts
 supabase
 tests
-.agents
-.claude
-.codegraph
 .github
 PRD-*.md
 README.md
-skills-lock.json
 vitest.config.mjs

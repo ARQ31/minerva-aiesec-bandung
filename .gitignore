@@ -34,17 +34,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# AI agent local tooling & skills
-.agents/
-.claude/
-.codegraph/
-skills-lock.json
-
-# Large reference sources, unrelated repos, legacy archives & internal planning docs
+# Reference sources and local planning docs
 Source Database/
-obsidian-prism/
 flows/
 docs/
 PRD-*.md
 DESIGN.md
-anti-slop/
