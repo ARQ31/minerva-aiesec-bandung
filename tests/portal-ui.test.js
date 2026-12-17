@@ -20,6 +20,7 @@ import { BrandKitDeckSlider } from "../components/brandkit-slider.jsx";
 import { AccountMenu, formatAccountDisplayName } from "../components/account-menu.jsx";
 import { BrandThemeTrigger } from "../components/brand-theme-trigger.jsx";
 import { MobileNavMenu } from "../components/mobile-nav-menu.jsx";
+import { PrivacyPolicyView } from "../components/privacy-policy.jsx";
 import { LOGO_RULES, LOGO_RULE_GROUPS } from "../lib/logo-rules";
 import { BRAND_COLORS, PRODUCT_TERMS, LOGO_GUIDELINES, APPROVAL_WORKFLOW_STEPS } from "../lib/brand-data";
 import { QuizWidget, OnboardingJourneyWidget } from "../components/onboarding-widgets.jsx";
@@ -460,5 +461,15 @@ describe("Portal UI SSR rendering contracts", () => {
     expect(css).not.toContain(".app-header.is-island .header-actions > :first-child");
     expect(css).toMatch(/@media\s*\(max-width:\s*440px\)\s*\{\s*\.app-header\.is-island\s*\{[^}]*width:\s*fit-content;/);
     expect(css).toMatch(/@media\s*\(max-width:\s*340px\)\s*\{[^}]*\.has-mobile-menu-xs/);
+  });
+
+  it("renders static public /privacy page with reused header and clean copy", () => {
+    const privacyHtml = renderToStaticMarkup(React.createElement(PrivacyPolicyView));
+    expect(privacyHtml).toContain("Privacy Policy");
+    expect(privacyHtml).toContain("brand-theme-trigger");
+    expect(privacyHtml).toContain("mobile-nav-trigger");
+    expect(privacyHtml).toContain("ariq.marwan2004@gmail.com");
+    expect(privacyHtml).toContain("Google API Services User Data Policy");
+    expect(privacyHtml).not.toContain("Sign in");
   });
 });
