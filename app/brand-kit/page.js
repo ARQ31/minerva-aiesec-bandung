@@ -21,6 +21,7 @@ import { BrandThemeTrigger } from "@/components/brand-theme-trigger";
 import { SupergraphicBackdrop } from "@/components/supergraphic-backdrop";
 import LogoRules from "@/components/logo-rules";
 import { BrandKitDeckSlider } from "@/components/brandkit-slider";
+import { ProductGlossary } from "@/components/product-glossary";
 import { useIslandCondense } from "@/lib/use-island-condense";
 
 export default function BrandKitPage() {
@@ -368,34 +369,7 @@ export default function BrandKitPage() {
               </div>
             </div>
 
-            <div className="product-table-wrapper">
-              <table className="bubble-table">
-                <thead>
-                  <tr>
-                    <th>Abbreviation</th>
-                    <th>Official Program Name</th>
-                    <th>Definition &amp; Value</th>
-                    <th>Copywriting Rules</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PRODUCT_TERMS.map((prod, idx) => (
-                    <tr key={idx}>
-                      <td>
-                        <span className={`product-code-pill ${prod.code.toLowerCase()}`}>{prod.code}</span>
-                      </td>
-                      <td>
-                        <strong>{prod.name}</strong>
-                      </td>
-                      <td>{prod.definition}</td>
-                      <td>
-                        <span className="product-rule-text">{prod.rule}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ProductGlossary terms={PRODUCT_TERMS} />
           </section>
 
           {/* Section 4: Escalation & Contacts */}

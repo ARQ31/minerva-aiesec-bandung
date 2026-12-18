@@ -2096,9 +2096,8 @@ export default function Home() {
 
       {/* Unified Fluid Island Header */}
       <header
-        className={`app-header ${islandClassName}${
-          hasMobileMenu ? " has-mobile-menu" : " has-mobile-menu-xs"
-        }`}
+        className={`app-header ${islandClassName}${hasMobileMenu ? " has-mobile-menu" : " has-mobile-menu-xs"
+          }`}
         {...islandProps}
       >
         <div className="brand-wrapper">

@@ -21,6 +21,7 @@ import { AccountMenu, formatAccountDisplayName } from "../components/account-men
 import { BrandThemeTrigger } from "../components/brand-theme-trigger.jsx";
 import { MobileNavMenu } from "../components/mobile-nav-menu.jsx";
 import { PrivacyPolicyView } from "../components/privacy-policy.jsx";
+import { ProductGlossary } from "../components/product-glossary.jsx";
 import { LOGO_RULES, LOGO_RULE_GROUPS } from "../lib/logo-rules";
 import { BRAND_COLORS, PRODUCT_TERMS, LOGO_GUIDELINES, APPROVAL_WORKFLOW_STEPS } from "../lib/brand-data";
 import { QuizWidget, OnboardingJourneyWidget } from "../components/onboarding-widgets.jsx";
@@ -479,5 +480,41 @@ describe("Portal UI SSR rendering contracts", () => {
     const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
     expect(css).toContain(".home-legal-link");
     expect(css).toMatch(/\.home-legal-link\s*\{[^}]*min-height:\s*44px;/);
+  });
+
+  it("renders ProductGlossary desktop table and mobile cards with closed accessible Copywriting Rules disclosure", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ProductGlossary, { terms: PRODUCT_TERMS })
+    );
+
+    expect(html).toContain("product-table-wrapper");
+    expect(html).toContain("bubble-table");
+    expect(html).toContain("product-cards-list");
+
+    const cardCount = (html.match(/class="product-glossary-card"/g) || []).length;
+    expect(cardCount).toBe(PRODUCT_TERMS.length);
+
+    const disclosureCount = (html.match(/<details class="product-glossary-disclosure"/g) || []).length;
+    expect(disclosureCount).toBe(PRODUCT_TERMS.length);
+    expect(html).not.toContain("<details class=\"product-glossary-disclosure\" open");
+
+    const decodedHtml = html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+    for (const term of PRODUCT_TERMS) {
+      expect(decodedHtml).toContain(term.code);
+      expect(decodedHtml).toContain(term.name);
+      expect(decodedHtml).toContain(term.definition);
+      expect(decodedHtml).toContain(term.rule);
+      expect(decodedHtml).toContain(`Copywriting Rules for ${term.name}`);
+    }
+
+    const brandKitSrc = fs.readFileSync(path.resolve("app/brand-kit/page.js"), "utf8");
+    expect(brandKitSrc).toContain("<ProductGlossary terms={PRODUCT_TERMS} />");
+
+    const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
+    expect(css).toMatch(/\.product-cards-list\s*\{\s*display:\s*none;/);
+    expect(css).toContain("#product-glossary .product-table-wrapper");
+    expect(css).toMatch(/\.product-glossary-card\s*\{[^}]*overflow-wrap:\s*anywhere;/s);
+    expect(css).toMatch(/\.product-glossary-disclosure-summary\s*\{[^}]*min-height:\s*44px;/s);
+    expect(css).toContain(".product-glossary-disclosure-summary:focus-visible");
   });
 });
