@@ -46,6 +46,9 @@ export const metadata = {
     "Minerva",
   ],
   authors: [{ name: "Ariq Marwan Permana | Team Member of Brand Management 2026-2027" }],
+  verification: {
+    google: "JqAcW5WDOQmHItjopcu5LTYKdYMM2WtOS4RpWAtY73M",
+  },
 };
 
 export const viewport = {
