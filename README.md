@@ -33,7 +33,7 @@ In plain terms, Minerva reads all official AIESEC guideline books, checks your c
 ### System Overview: Who Uses What
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 68, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 68, "padding": 20}}}%%
 flowchart LR
   subgraph Roles["Who Uses Minerva"]
     A("Admins")
@@ -105,7 +105,7 @@ flowchart LR
 ### How Minerva Answers Your Question
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 32, "rankSpacing": 52, "padding": 18}}}%%
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 32, "rankSpacing": 52, "padding": 18}}}%%
 flowchart TD
   Ask(["You ask a question in Indonesian or English"]) --> Lookup["Search Official AIESEC Guidelines"]
 
@@ -171,7 +171,7 @@ flowchart TD
 Minerva never edits tasks, creates Google Docs, or sends Telegram/Gmail messages on its own. Every real-world action stops at a preview card first so a human stays in control.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
 flowchart TD
   Req(["1. You ask Minerva to create a task, send a reminder, or make a Google Doc"]) --> Card("2. Minerva prepares a Preview Card with exact names, dates, and message")
   Card --> Decision{"3. Do you approve?"}
@@ -196,7 +196,7 @@ Under the hood, each preview card carries a signed 15-minute HMAC-SHA256 token (
 ### Team Tasks, Drive Uploads & Morning Reminders
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
 flowchart TD
   NewTask(["1. Mentor assigns a new task"]) --> Cal("Synced to Google Calendar (plus manual Nudge anytime)")
   Cal --> Upload("2. Member creates Raw Material & uploads work to Google Drive")
@@ -503,7 +503,7 @@ Every **Sunday at 19:00 WIB** (12:00 UTC), Minerva sends each mentor a single we
 ### Updating the AI's knowledge
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
 flowchart TD
   Up(["1. Admin uploads a new PDF"]) --> Read("2. Read text from every page")
   Read --> Scanned{"Has scanned images?"}
