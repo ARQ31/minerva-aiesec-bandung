@@ -2582,6 +2582,14 @@ export default function Home() {
 
       </main>
 
+      {isHomeEmpty && (
+        <footer className="home-legal-footer">
+          <Link href="/privacy" className="home-legal-link">
+            Privacy Policy
+          </Link>
+        </footer>
+      )}
+
       {/* Floating Toast Notification */}
       {toast && (
         <div className="toast-notice" id="app-toast" role="status">

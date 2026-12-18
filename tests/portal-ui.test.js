@@ -471,5 +471,13 @@ describe("Portal UI SSR rendering contracts", () => {
     expect(privacyHtml).toContain("ariq.marwan2004@gmail.com");
     expect(privacyHtml).toContain("Google API Services User Data Policy");
     expect(privacyHtml).not.toContain("Sign in");
+
+    const homeSrc = fs.readFileSync(path.resolve("app/page.js"), "utf8");
+    expect(homeSrc).toContain('href="/privacy"');
+    expect(homeSrc).toContain("home-legal-footer");
+
+    const css = fs.readFileSync(path.resolve("app/globals.css"), "utf8");
+    expect(css).toContain(".home-legal-link");
+    expect(css).toMatch(/\.home-legal-link\s*\{[^}]*min-height:\s*44px;/);
   });
 });
