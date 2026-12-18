@@ -182,10 +182,10 @@ describe("1. Action token & replay guard", () => {
     });
 
     // Replay guard
-    expect(claimActionOnce(issued.actionId, issued.exp, now)).toBe(true);
-    expect(claimActionOnce(issued.actionId, issued.exp, now + 1)).toBe(false);
-    releaseActionClaim(issued.actionId);
-    expect(claimActionOnce(issued.actionId, issued.exp, now + 2)).toBe(true);
+    expect(await claimActionOnce(issued.actionId, issued.exp, now)).toBe(true);
+    expect(await claimActionOnce(issued.actionId, issued.exp, now + 1)).toBe(false);
+    await releaseActionClaim(issued.actionId);
+    expect(await claimActionOnce(issued.actionId, issued.exp, now + 2)).toBe(true);
   });
 });
 

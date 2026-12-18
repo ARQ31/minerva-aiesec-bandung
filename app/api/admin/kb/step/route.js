@@ -79,7 +79,7 @@ async function failJob(store, job, message, { removePdf = true } = {}) {
 }
 
 export async function POST(request) {
-  const gate = requireAdminKb(request, { bucket: "step", limit: 120, windowMs: 3600_000 });
+  const gate = await requireAdminKb(request, { bucket: "step", limit: 120, windowMs: 3600_000 });
   if (!gate.ok) return gate.response;
 
   const parsed = await readJsonBody(request, 4096);

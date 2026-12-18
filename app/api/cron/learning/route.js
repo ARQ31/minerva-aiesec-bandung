@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { processCandidates } from "../../../../lib/learning/worker";
 import { isSundayWib } from "../../../../lib/cta/digest";
 import { sendWeeklyDigests, purgeOldDigestLogs } from "../../../../lib/cta/service";
+import { getSharedState } from "../../../../lib/shared-state";
 
 export const maxDuration = 60;
 
@@ -27,6 +28,11 @@ export async function GET(request) {
       }
     }
     await purgeOldDigestLogs(now);
+    try {
+      await getSharedState().purge();
+    } catch (err) {
+      console.warn("[Cron] shared-state purge failed:", err.message);
+    }
     console.log(`[Cron] learning: ${JSON.stringify(result)}`);
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {

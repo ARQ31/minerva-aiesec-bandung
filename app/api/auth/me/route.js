@@ -6,7 +6,7 @@ import { rateLimit, getClientIp } from "../../../../lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
-  const limit = rateLimit(`me:${getClientIp(request)}`, { limit: 60 });
+  const limit = await rateLimit(`me:${getClientIp(request)}`, { limit: 60 });
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Terlalu banyak permintaan." },

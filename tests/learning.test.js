@@ -293,13 +293,13 @@ describe("lib/learning/capture", () => {
       }),
     };
 
-    expect(captureCorrection({ viewer: null, message: "Salah tuh", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
-    expect(captureCorrection({ viewer: { email: "a@x.com" }, message: "Salah tuh", history: [], conversationId: "c_12345678", store, secret })).toBe(false);
-    expect(captureCorrection({ viewer: { email: "a@x.com" }, message: "Warna biru apa?", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
+    expect(await captureCorrection({ viewer: null, message: "Salah tuh", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
+    expect(await captureCorrection({ viewer: { email: "a@x.com" }, message: "Salah tuh", history: [], conversationId: "c_12345678", store, secret })).toBe(false);
+    expect(await captureCorrection({ viewer: { email: "a@x.com" }, message: "Warna biru apa?", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
     expect(saved).toHaveLength(0);
 
     const email = `probie-${Date.now()}@aiesec.or.id`;
-    const ok = captureCorrection({
+    const ok = await captureCorrection({
       viewer: { email },
       message: "Salah, harusnya aiesec.or.id, kontak saya " + email,
       history: hist,
@@ -318,9 +318,9 @@ describe("lib/learning/capture", () => {
 
     // 19 more succeed (total 20/day); 21st is dropped
     for (let i = 0; i < 19; i++) {
-      expect(captureCorrection({ viewer: { email }, message: "Salah lagi", history: hist, conversationId: "c_12345678", store, secret })).toBe(true);
+      expect(await captureCorrection({ viewer: { email }, message: "Salah lagi", history: hist, conversationId: "c_12345678", store, secret })).toBe(true);
     }
-    expect(captureCorrection({ viewer: { email }, message: "Salah ke-21", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
+    expect(await captureCorrection({ viewer: { email }, message: "Salah ke-21", history: hist, conversationId: "c_12345678", store, secret })).toBe(false);
   });
 
   it("captures signed-in thumbs-down with comment >= 5 chars and ignores anonymous or thumbs-up", async () => {
@@ -332,12 +332,12 @@ describe("lib/learning/capture", () => {
     };
     const email = `thumbs-${Date.now()}@aiesec.or.id`;
 
-    expect(captureThumbsCorrection({ viewer: null, logId: UUID, rating: -1, comment: "Salah harusnya aiesec.or.id", store })).toBe(false);
-    expect(captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: 1, comment: "Bagus sekali", store })).toBe(false);
-    expect(captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: -1, comment: "no", store })).toBe(false);
+    expect(await captureThumbsCorrection({ viewer: null, logId: UUID, rating: -1, comment: "Salah harusnya aiesec.or.id", store })).toBe(false);
+    expect(await captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: 1, comment: "Bagus sekali", store })).toBe(false);
+    expect(await captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: -1, comment: "no", store })).toBe(false);
 
     expect(
-      captureThumbsCorrection({
+      await captureThumbsCorrection({
         viewer: { email },
         logId: UUID,
         rating: -1,
@@ -361,8 +361,8 @@ describe("lib/learning/capture", () => {
       addCandidate: vi.fn(async (row) => saved.push(row)),
     };
     const email = `paused-${Date.now()}@aiesec.or.id`;
-    captureCorrection({ viewer: { email }, message: "Salah, harusnya aiesec.or.id", history: hist, conversationId: "c_12345678", store, secret });
-    captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: -1, comment: "Harusnya aiesec.or.id", store });
+    await captureCorrection({ viewer: { email }, message: "Salah, harusnya aiesec.or.id", history: hist, conversationId: "c_12345678", store, secret });
+    await captureThumbsCorrection({ viewer: { email }, logId: UUID, rating: -1, comment: "Harusnya aiesec.or.id", store });
     await new Promise((r) => setTimeout(r, 20));
     expect(store.isCaptureEnabled).toHaveBeenCalledTimes(2);
     expect(store.chatLogById).not.toHaveBeenCalled();

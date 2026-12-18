@@ -5,7 +5,7 @@ import { KB_MESSAGES } from "../../../../../lib/kb/messages";
 export const maxDuration = 60;
 
 export async function GET(request) {
-  const gate = requireAdminKb(request, { bucket: "preview", limit: 60, windowMs: 3600_000 });
+  const gate = await requireAdminKb(request, { bucket: "preview", limit: 60, windowMs: 3600_000 });
   if (!gate.ok) return gate.response;
 
   const jobId = String(new URL(request.url).searchParams.get("jobId") || "");

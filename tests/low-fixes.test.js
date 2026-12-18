@@ -127,13 +127,13 @@ describe("history expiry", () => {
 });
 
 describe("daily token budget", () => {
-  it("tracks tokens per day", () => {
+  it("tracks tokens per day", async () => {
     const d = new Date("2040-01-01T00:00:00Z");
-    expect(hasDailyTokens(100, d)).toBe(true);
-    addDailyTokens(150, d);
-    expect(hasDailyTokens(100, d)).toBe(false);
-    expect(hasDailyTokens(0, d)).toBe(true);
-    expect(hasDailyTokens(100, new Date("2040-01-02T00:00:00Z"))).toBe(true);
+    expect(await hasDailyTokens(100, d)).toBe(true);
+    await addDailyTokens(150, d);
+    expect(await hasDailyTokens(100, d)).toBe(false);
+    expect(await hasDailyTokens(0, d)).toBe(true);
+    expect(await hasDailyTokens(100, new Date("2040-01-02T00:00:00Z"))).toBe(true);
   });
 
   it("reads token usage from the stream", async () => {

@@ -23,7 +23,7 @@ export async function GET(request) {
     return noStore({ error: "Forbidden" }, 403);
   }
   if (!viewer.isMentor) return noStore({ error: "Mentors only." }, 403);
-  const rl = rateLimit(`drive_tree:${viewer.email}`, { limit: 40 });
+  const rl = await rateLimit(`drive_tree:${viewer.email}`, { limit: 40 });
   if (!rl.ok) return noStore({ error: "Too many requests." }, 429, { "Retry-After": String(rl.retryAfterSec) });
 
   const cfg = getDriveConfig();

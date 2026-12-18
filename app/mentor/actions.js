@@ -36,9 +36,9 @@ function done(res, okKey, extra = {}) {
   return { ok: true, okKey, ...extra };
 }
 
-function guard(v) {
+async function guard(v) {
   if (!v.isMentor) return { ok: false, e: errorIndex("Mentors only.") };
-  if (!rateLimit(`mentor:${v.email}`, { limit: 30 }).ok) return { ok: false, e: 0 };
+  if (!(await rateLimit(`mentor:${v.email}`, { limit: 30 })).ok) return { ok: false, e: 0 };
   return null;
 }
 
@@ -53,7 +53,7 @@ async function safe(fn) {
 
 export async function addNewieAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const res = await safe(() => addNewie(v, { email: formData.get("email"), name: formData.get("name") }));
   return done(res, "newie_added");
@@ -61,7 +61,7 @@ export async function addNewieAction(formData) {
 
 export async function updateNewieAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const res = await safe(() =>
     updateNewie(v, formData.get("id"), {
@@ -75,14 +75,14 @@ export async function updateNewieAction(formData) {
 
 export async function removeNewieAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   return done(await safe(() => removeNewie(v, formData.get("id"))), "newie_removed");
 }
 
 export async function createCtaAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const res = await safe(() =>
     createCta(v, {
@@ -104,7 +104,7 @@ export async function createCtaAction(formData) {
 
 export async function updateCtaAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const res = await safe(() =>
     updateCta(v, formData.get("id"), {
@@ -122,7 +122,7 @@ export async function updateCtaAction(formData) {
 
 export async function toggleAssignmentByMentorAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const res = await safe(() =>
     mentorSetAssignmentStatus(v, formData.get("assignmentId"), formData.get("status"))
@@ -132,7 +132,7 @@ export async function toggleAssignmentByMentorAction(formData) {
 
 export async function nudgeCtaAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const channel = formData.get("channel");
   const res = await safe(() => nudgeCta(v, formData.get("id"), channel));
@@ -147,7 +147,7 @@ export async function nudgeCtaAction(formData) {
 
 export async function deleteCtaAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   return done(await safe(() => deleteCta(v, formData.get("id"))), "cta_deleted");
 }
@@ -155,7 +155,7 @@ export async function deleteCtaAction(formData) {
 // Mentor's decision on a "Menunggu review mentor" assignment: done or back to open.
 export async function reviewAssignmentAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const status = formData.get("status");
   const res = await safe(() => mentorSetAssignmentStatus(v, formData.get("assignmentId"), status));
@@ -165,16 +165,16 @@ export async function reviewAssignmentAction(formData) {
 // "Check now": reads the CTA's Drive folder right away.
 export async function checkCtaNowAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
-  if (!rateLimit(`drive_check:${v.email}`, { limit: 10 }).ok) return { ok: false, e: 0 };
+  if (!(await rateLimit(`drive_check:${v.email}`, { limit: 10 })).ok) return { ok: false, e: 0 };
   const res = await safe(() => checkCtaNow(v, formData.get("id")));
   return done(res, res.ok && res.newlyReview > 0 ? "drive_review" : "drive_checked");
 }
 
 export async function setWeeklyDigestAction(formData) {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   const enabled = String(formData.get("enabled") || "") === "true";
   const res = await safe(() => setWeeklyDigestPref(v, enabled));
@@ -183,12 +183,12 @@ export async function setWeeklyDigestAction(formData) {
 
 export async function sendDigestPreviewAction() {
   const v = await viewer();
-  const blocked = guard(v);
+  const blocked = await guard(v);
   if (blocked) return blocked;
   if (!getGmailConfig()) {
     return { ok: false, e: errorIndex("Gmail notifications are not configured yet.") };
   }
-  if (!rateLimit(`digest_preview:${v.email}`, { limit: 3, windowMs: 3_600_000 }).ok) {
+  if (!(await rateLimit(`digest_preview:${v.email}`, { limit: 3, windowMs: 3_600_000 })).ok) {
     return { ok: false, e: errorIndex("Preview limit reached (max 3 per hour). Please try again later.") };
   }
   const res = await safe(async () => {

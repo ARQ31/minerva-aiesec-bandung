@@ -14,7 +14,7 @@ async function newieViewer() {
   const store = await cookies();
   const v = await getViewer(store.get(SESSION_COOKIE)?.value);
   if (!v.newie) return { ok: false, e: errorIndex("Registered members only.") };
-  if (!rateLimit(`cta:${v.email}`, { limit: 30 }).ok) return { ok: false, e: 0 };
+  if (!(await rateLimit(`cta:${v.email}`, { limit: 30 })).ok) return { ok: false, e: 0 };
   return { ok: true, viewer: v };
 }
 

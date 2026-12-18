@@ -23,10 +23,10 @@ async function requireAdmin({ forProcess = false } = {}) {
   if (!viewer?.isAdmin || !viewer?.email) {
     return fail("Only admins can manage Minerva lessons.");
   }
-  const rl = rateLimit(`admin_learn:${viewer.email}`, { limit: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`admin_learn:${viewer.email}`, { limit: 30, windowMs: 60_000 });
   if (!rl.ok) return fail("Too many requests. Please wait a moment.");
   if (forProcess) {
-    const procRl = rateLimit(`admin_learn_process:${viewer.email}`, {
+    const procRl = await rateLimit(`admin_learn_process:${viewer.email}`, {
       limit: 3,
       windowMs: 10 * 60_000,
     });

@@ -9,7 +9,7 @@ export async function GET(request) {
   const session = readSession(getAuthConfig(), readCookie(request, SESSION_COOKIE));
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const limit = rateLimit(`export:${session.email}`, { limit: 10 });
+  const limit = await rateLimit(`export:${session.email}`, { limit: 10 });
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Terlalu banyak permintaan export." },

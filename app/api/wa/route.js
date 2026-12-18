@@ -7,7 +7,7 @@ import { rateLimit, getClientIp } from "../../../lib/rate-limit";
 // PIC_WHATSAPP_LCVP) instead of the page source. Without a number, WhatsApp
 // opens its contact picker. Nothing is sent until the newie presses Send.
 export async function GET(request) {
-  const limit = rateLimit(`wa:${getClientIp(request)}`, { limit: 10 });
+  const limit = await rateLimit(`wa:${getClientIp(request)}`, { limit: 10 });
   if (!limit.ok) return NextResponse.json({ error: "Too many requests. Please wait a moment." }, { status: 429 });
 
   const url = new URL(request.url);

@@ -6,7 +6,7 @@ import { KB_MESSAGES } from "../../../../../lib/kb/messages";
 export const maxDuration = 60;
 
 export async function POST(request) {
-  const gate = requireAdminKb(request, { bucket: "delete", limit: 10, windowMs: 3600_000 });
+  const gate = await requireAdminKb(request, { bucket: "delete", limit: 10, windowMs: 3600_000 });
   if (!gate.ok) return gate.response;
 
   const parsed = await readJsonBody(request, 4096);

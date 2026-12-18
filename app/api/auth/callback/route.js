@@ -28,7 +28,7 @@ async function isAllowedAccount(cfg, email) {
 
 // GET /api/auth/callback?code&state -> session cookie for allowed admins.
 export async function GET(request) {
-  if (!rateLimit(`auth:${getClientIp(request)}`, { limit: 20 }).ok) {
+  if (!(await rateLimit(`auth:${getClientIp(request)}`, { limit: 20 })).ok) {
     return NextResponse.json({ error: "Terlalu banyak percobaan login." }, { status: 429 });
   }
   const cfg = getAuthConfig();

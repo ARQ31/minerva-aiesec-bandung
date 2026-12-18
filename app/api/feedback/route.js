@@ -14,7 +14,7 @@ export async function POST(request) {
   if (!isSameOriginRequest(request, process.env.APP_URL, { requireHeaderInProd: true })) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  const limit = rateLimit(`fb:${getClientIp(request)}`, { limit: 30 });
+  const limit = await rateLimit(`fb:${getClientIp(request)}`, { limit: 30 });
   if (!limit.ok) {
     return NextResponse.json({ error: "Too much feedback right now. Please wait a moment." }, { status: 429 });
   }
@@ -45,7 +45,11 @@ export async function POST(request) {
       if (sessionCookie) {
         getViewer(sessionCookie)
           .then((viewer) => {
-            if (viewer?.email) captureThumbsCorrection({ viewer, logId, rating, comment: cleanComment });
+            if (viewer?.email) {
+              captureThumbsCorrection({ viewer, logId, rating, comment: cleanComment }).catch((e) =>
+                console.warn("[Learning] thumbs capture failed:", e.message)
+              );
+            }
           })
           .catch((e) => console.warn("[Learning] thumbs viewer lookup failed:", e.message));
       }

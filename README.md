@@ -383,6 +383,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
    - `supabase/schema-kb-upload.sql` (private storage bucket + staging tables + atomic publish RPC for `/admin` PDF uploads)
    - `supabase/schema-cta.sql` (members, CTAs, reminders, digest preferences)
    - `supabase/schema-learning.sql` (anonymous correction candidates + admin-reviewed lessons)
+   - `supabase/schema-shared-state.sql` (shared serverless state: rate limits, daily LLM budget, answer cache, single-use action replay guard)
 
    All files are safe to run again.
 3. **Project Settings → API**: copy the Project URL into `SUPABASE_URL` and the secret / `service_role` key into `SUPABASE_SERVICE_ROLE_KEY`. Do **not** use the anon/publishable key.
@@ -631,7 +632,13 @@ Running it twice never sends the same reminder twice. If polling fails with a we
    ```
 7. Crons (`vercel.json`): runs within the Vercel Hobby limit (2 daily crons) — `/api/cron/reminders` at 01:00 UTC (08:00 WIB) and `/api/cron/learning` at 12:00 UTC (19:00 WIB, including Sunday weekly digests). Vercel sends `Authorization: Bearer <CRON_SECRET>` automatically when `CRON_SECRET` is configured.
 
-Notes: `/api/chat` allows up to 60 s per request (`maxDuration`); the agent stops at 45 s and the built-in engine answers instead. Rate limits and daily caps are per server instance.
+Notes: `/api/chat` allows up to 60 s per request (`maxDuration`); the agent stops at 45 s and the built-in engine answers instead.
+
+### Shared state on Vercel
+In production (`NODE_ENV=production`) with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, Minerva stores rate limits, daily LLM budgets (WIB-dated buckets), the anonymous answer cache (behind a small 5-minute in-process L1), and single-use action replay claims in Supabase (`supabase/schema-shared-state.sql`).
+- Keys stored in `rate_counters` and `answer_cache` are SHA-256 hashed so raw emails and IPs are never written to those tables.
+- Rate limits, daily budgets, and the cache fail open to in-memory storage on Supabase errors (throttled log once per minute) so chat stays available; single-use action replay claims fail closed with HTTP `503` so an action cannot execute twice across instances.
+- Runs in `sin1` (Singapore, next to Supabase Singapore). Expired rows are purged daily by `/api/cron/learning`. Override locally with `SHARED_STATE=memory` or `SHARED_STATE=supabase`.
 
 ---
 

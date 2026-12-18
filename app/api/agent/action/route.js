@@ -24,6 +24,14 @@ const noStore = (body, status = 200, headers = {}) =>
     headers: { "Cache-Control": "no-store", ...headers },
   });
 
+async function safeRelease(actionId) {
+  try {
+    await releaseActionClaim(actionId);
+  } catch (err) {
+    console.warn("[AgentAction] release claim failed:", err.message);
+  }
+}
+
 export async function POST(request) {
   const cookieVal = readCookie(request, SESSION_COOKIE);
   const viewer = await getViewer(cookieVal);
@@ -42,7 +50,7 @@ export async function POST(request) {
     return noStore({ ok: false, error: "Sign-in session required." }, 401);
   }
 
-  const rl = rateLimit(`agent_action:${viewer.email}`, { limit: 20 });
+  const rl = await rateLimit(`agent_action:${viewer.email}`, { limit: 20 });
   if (!rl.ok) {
     return noStore(
       { ok: false, error: "Too many actions in one minute. Please try again shortly." },
@@ -67,7 +75,17 @@ export async function POST(request) {
   }
 
   const { claims } = check;
-  if (!claimActionOnce(claims.actionId, claims.exp)) {
+  let claimed = false;
+  try {
+    claimed = await claimActionOnce(claims.actionId, claims.exp);
+  } catch (err) {
+    console.warn("[AgentAction] replay guard failed:", err.message);
+    return noStore(
+      { ok: false, error: "Unable to confirm this action right now. Please try again shortly." },
+      503
+    );
+  }
+  if (!claimed) {
     return noStore({ ok: false, error: "This action has already been executed." }, 409);
   }
 
@@ -77,7 +95,7 @@ export async function POST(request) {
     if (actionType === "toggle_my_cta") {
       const res = await setMyCtaStatus(viewer, payload?.assignmentId, payload?.status);
       if (!res.ok) {
-        releaseActionClaim(claims.actionId);
+        await safeRelease(claims.actionId);
         return noStore({ ok: false, error: res.error }, 400);
       }
       const nextUndoStatus = payload.status === "done" ? "open" : "done";
@@ -113,13 +131,13 @@ export async function POST(request) {
       if (!Array.isArray(ov.newieIds) && payload?.assignAll === true) {
         const store = getCtaStore();
         if (!store) {
-          releaseActionClaim(claims.actionId);
+          await safeRelease(claims.actionId);
           return noStore({ ok: false, error: "CTA database is not configured yet." }, 400);
         }
         const allNewies = await store.listNewies();
         effectiveNewieIds = allNewies.slice(0, 100).map((n) => n.id);
         if (effectiveNewieIds.length === 0) {
-          releaseActionClaim(claims.actionId);
+          await safeRelease(claims.actionId);
           return noStore({ ok: false, error: "No members registered yet." }, 400);
         }
       }
@@ -133,7 +151,7 @@ export async function POST(request) {
       };
       const res = await createCta(viewer, merged);
       if (!res.ok) {
-        releaseActionClaim(claims.actionId);
+        await safeRelease(claims.actionId);
         return noStore({ ok: false, error: res.error }, 400);
       }
       return noStore({
@@ -149,7 +167,7 @@ export async function POST(request) {
       const effectiveChannel = normalizeChannel(channel || payload?.channel);
       const res = await nudgeCta(viewer, payload?.ctaId, effectiveChannel);
       if (!res.ok) {
-        releaseActionClaim(claims.actionId);
+        await safeRelease(claims.actionId);
         return noStore({ ok: false, error: res.error }, 400);
       }
       return noStore({
@@ -164,7 +182,7 @@ export async function POST(request) {
     if (actionType === "create_raw_material") {
       const gdocsCfg = getGdocsConfig();
       if (!gdocsCfg) {
-        releaseActionClaim(claims.actionId);
+        await safeRelease(claims.actionId);
         return noStore({ ok: false, error: "Google Docs integration is not enabled." }, 400);
       }
       const ov = overrides && typeof overrides === "object" ? overrides : {};
@@ -182,7 +200,7 @@ export async function POST(request) {
       const fallbackName = viewer.newie?.name || viewer.email.split("@")[0];
       const valid = validateRawMaterial(merged, { fallbackName, fallbackEmail: viewer.email });
       if (valid.error) {
-        releaseActionClaim(claims.actionId);
+        await safeRelease(claims.actionId);
         return noStore({ ok: false, error: valid.error }, 400);
       }
       const created = await createRawMaterialDoc(gdocsCfg, valid.value, { ownerEmail: viewer.email });
@@ -195,10 +213,10 @@ export async function POST(request) {
       });
     }
 
-    releaseActionClaim(claims.actionId);
+    await safeRelease(claims.actionId);
     return noStore({ ok: false, error: "Unrecognized action type." }, 400);
   } catch (err) {
-    releaseActionClaim(claims.actionId);
+    await safeRelease(claims.actionId);
     console.warn("[AgentAction] failed:", err.message);
     return noStore({ ok: false, error: "Failed to run action. Please try again." }, 500);
   }

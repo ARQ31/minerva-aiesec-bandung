@@ -4,7 +4,7 @@ import { rateLimit, getClientIp } from "../../../../lib/rate-limit";
 
 // GET /api/auth/login -> redirect to Google sign-in.
 export async function GET(request) {
-  if (!rateLimit(`auth:${getClientIp(request)}`, { limit: 20 }).ok) {
+  if (!(await rateLimit(`auth:${getClientIp(request)}`, { limit: 20 })).ok) {
     return NextResponse.json({ error: "Terlalu banyak percobaan login." }, { status: 429 });
   }
   const cfg = getAuthConfig();

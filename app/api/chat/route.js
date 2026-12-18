@@ -254,13 +254,15 @@ function handleAgentStream({ message, history, progress, attachment, viewer = nu
           return;
         }
 
-        addDailyTokens(result.tokens);
+        addDailyTokens(result.tokens).catch((err) => console.warn("[Agent] addDailyTokens failed:", err.message));
         if (!reply) {
           reply = "Here is the interactive card for you to review.";
           if (!emitted) emit(reply);
         }
         if (cacheKey && result.cacheable && cleanReply) {
-          setCached(cacheKey, { reply, extractedTag: widgetType, source: AGENT_SOURCE });
+          setCached(cacheKey, { reply, extractedTag: widgetType, source: AGENT_SOURCE }).catch((err) =>
+            console.warn("[Agent] setCached failed:", err.message)
+          );
         }
         for (const w of widgets) send("widget", w);
         send("done", { reply, widget, widgets, steps: result.steps, sources: result.sources });
@@ -316,7 +318,7 @@ async function handleAgentJson({ message, history, progress, attachment, viewer 
       config: agentConfig,
       signal: controller.signal,
     });
-    addDailyTokens(result.tokens);
+    addDailyTokens(result.tokens).catch((err) => console.warn("[Agent] addDailyTokens failed:", err.message));
     const parsed = extractWidgetTag(result.reply || "");
     const widgets = buildWidgetsPayload(result, parsed.tag);
     const widget = widgets[0] || null;
@@ -325,7 +327,9 @@ async function handleAgentJson({ message, history, progress, attachment, viewer 
     const reply = cleanReply || (widgets.length > 0 ? "Here is the interactive card for you to review." : "");
     if (reply) {
       if (cacheKey && result.cacheable && cleanReply) {
-        setCached(cacheKey, { reply, extractedTag: widgetType, source: AGENT_SOURCE });
+        setCached(cacheKey, { reply, extractedTag: widgetType, source: AGENT_SOURCE }).catch((err) =>
+          console.warn("[Agent] setCached failed:", err.message)
+        );
       }
       return jsonWithLog(
         {
@@ -391,7 +395,7 @@ export async function POST(request) {
     }
 
     const clientIp = getClientIp(request);
-    const limit = rateLimit(clientIp, { limit: RATE_LIMIT_PER_MINUTE });
+    const limit = await rateLimit(clientIp, { limit: RATE_LIMIT_PER_MINUTE });
     if (!limit.ok) {
       return NextResponse.json(
         { error: "Too many messages right now. Please wait a moment!" },
@@ -422,7 +426,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Request payload is too large." }, { status: 413 });
     }
     if (attachment) {
-      const imgLimit = rateLimit(`img:${clientIp}`, { limit: IMAGE_RATE_LIMIT_PER_MINUTE });
+      const imgLimit = await rateLimit(`img:${clientIp}`, { limit: IMAGE_RATE_LIMIT_PER_MINUTE });
       if (!imgLimit.ok) {
         return NextResponse.json(
           { error: "Design reviews are limited to 5 per minute. Please wait a moment!" },
@@ -461,7 +465,9 @@ export async function POST(request) {
     // never cached (Phase 2 sends `history`).
     const history = sanitizeHistory(body.history);
     const progress = sanitizeProgress(body.progress);
-    captureCorrection({ viewer, message, history, conversationId: body.conversationId });
+    captureCorrection({ viewer, message, history, conversationId: body.conversationId }).catch((err) =>
+      console.warn("[Learning] capture failed:", err.message)
+    );
     const hasHistory = history.length > 0;
     // Agent answers are cached per model + prompt/tool version + approved lessons
     // version, so changing the prompt or approving/disabling lessons refreshes cache.
@@ -475,7 +481,7 @@ export async function POST(request) {
       : ["", ""];
     const cacheExtra = kbVer ? `${lessonsVer || "0"}|kb:${kbVer}` : lessonsVer;
     const cacheKey = canCache ? agentCacheKey(message, agentConfig, cacheExtra) : null;
-    const cachedAnswer = cacheKey ? getCached(cacheKey) : null;
+    const cachedAnswer = cacheKey ? await getCached(cacheKey) : null;
 
     if (cachedAnswer) {
       if (requestStream === true) {
@@ -504,7 +510,7 @@ export async function POST(request) {
       return fallbackJson(message, "not_configured");
     }
 
-    if (!hasDailyTokens(agentConfig.dailyTokenLimit) || !consumeDailyBudget(agentConfig.dailyRequestLimit)) {
+    if (!(await hasDailyTokens(agentConfig.dailyTokenLimit)) || !(await consumeDailyBudget(agentConfig.dailyRequestLimit))) {
       console.warn("[Agent] Daily request limit reached, using local fallback.");
       if (requestStream === true) {
         return handleReplayStream({ message, fallbackReason: "agent_budget" });
