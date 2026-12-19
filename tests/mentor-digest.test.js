@@ -460,10 +460,12 @@ describe("lib/cta/service: sendWeeklyDigests", () => {
     const adminMail = sent.find((m) => m.to === "admin@aiesec.or.id");
     expect(mentorMail.html).toContain("Mentor Only CTA");
     expect(mentorMail.html).not.toContain("Admin Own CTA");
-    expect(mentorMail.html).not.toContain("Admin overview (all mentors)");
+    expect(mentorMail.html).not.toContain("Admin overview (all team leaders)");
+    expect(mentorMail.html).not.toContain("border-radius: 999px");
+    expect(mentorMail.html).toContain("Open Team Leader Workspace");
 
     expect(adminMail.html).toContain("Admin Own CTA");
-    expect(adminMail.html).toContain("Admin overview (all mentors)");
+    expect(adminMail.html).toContain("Admin overview (all team leaders)");
     expect(adminMail.html).toContain("Mentor Only CTA");
   });
 
