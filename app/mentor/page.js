@@ -33,7 +33,7 @@ export default async function MentorPage({ searchParams }) {
   const viewer = await getViewer(cookieStore.get(SESSION_COOKIE)?.value);
   const shell = (children, email) => (
     <PortalShell
-      title="Mentor Workspace"
+      title="Team Leader Workspace"
       subtitle="Manage tasks, WIB deadlines, and member completion progress."
       logoutNext="/"
       email={email}
