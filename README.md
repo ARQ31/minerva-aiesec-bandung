@@ -384,6 +384,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
    - `supabase/schema-cta.sql` (members, CTAs, reminders, digest preferences)
    - `supabase/schema-learning.sql` (anonymous correction candidates + admin-reviewed lessons)
    - `supabase/schema-shared-state.sql` (shared serverless state: rate limits, daily LLM budget, answer cache, single-use action replay guard)
+   - `supabase/schema-telegram-chat.sql` (Telegram chat memory, pending inline action cards, webhook update deduplication)
 
    All files are safe to run again.
 3. **Project Settings → API**: copy the Project URL into `SUPABASE_URL` and the secret / `service_role` key into `SUPABASE_SERVICE_ROLE_KEY`. Do **not** use the anon/publishable key.
@@ -639,6 +640,14 @@ In production (`NODE_ENV=production`) with `SUPABASE_URL` and `SUPABASE_SERVICE_
 - Keys stored in `rate_counters` and `answer_cache` are SHA-256 hashed so raw emails and IPs are never written to those tables.
 - Rate limits, daily budgets, and the cache fail open to in-memory storage on Supabase errors (throttled log once per minute) so chat stays available; single-use action replay claims fail closed with HTTP `503` so an action cannot execute twice across instances.
 - Runs in `sin1` (Singapore, next to Supabase Singapore). Expired rows are purged daily by `/api/cron/learning`. Override locally with `SHARED_STATE=memory` or `SHARED_STATE=supabase`.
+
+### Chat with Minerva in Telegram
+Linked team members can chat with Minerva directly inside Telegram using the same agent, knowledge base, safety checks, and Human-in-the-Loop confirmation flow as the web app.
+- **Who can use it:** members whose Telegram account is linked through `/cta` (**Connect Telegram**). Unlinked accounts and group chats receive only the help guide with zero LLM calls.
+- **Commands:** `/new` (or `/baru`) resets the conversation, `/cta` lists open CTAs, `/stop` unlinks Telegram, and `/help` (or `/bantuan`) displays the guide.
+- **Memory & privacy:** keeps up to 6 messages (3 turns) for 30 minutes idle, keyed by HMAC-SHA256 of the chat id. Logs remain anonymous (`source = "telegram"`). Photos and documents are not downloaded; members are directed to upload designs on the web app.
+- **Inline buttons & limits:** action proposals render **Confirm** / **Cancel** cards backed by `tg_pending_actions` and single-use action claims (with **Undo** where supported); answers carry **Helpful** / **Not helpful** feedback buttons validated against the chat's recent log ids. Per-member daily cap is configured via `TELEGRAM_CHAT_DAILY_LIMIT` (default `60`).
+- **Setup after deploying:** run `supabase/schema-telegram-chat.sql` once in Supabase SQL Editor, then re-run `node --env-file=.env.local scripts/telegram-set-webhook.mjs https://<your-domain>` so `allowed_updates` includes `callback_query`.
 
 ---
 

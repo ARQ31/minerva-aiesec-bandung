@@ -26,7 +26,7 @@ if (process.argv.includes("--reset")) {
 let offset = 0;
 console.log(`Polling Telegram, forwarding to ${local}/api/telegram/webhook (Ctrl+C to stop)`);
 while (true) {
-  const data = await tg("getUpdates", { offset, timeout: 30, allowed_updates: ["message"] });
+  const data = await tg("getUpdates", { offset, timeout: 30, allowed_updates: ["message", "callback_query"] });
   if (!data.ok) {
     console.error(`getUpdates failed: ${data.description}. If a webhook is set, run with --reset.`);
     process.exit(1);
