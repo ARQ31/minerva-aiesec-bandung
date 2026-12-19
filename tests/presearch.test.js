@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { runAgent, preSearchQuery } from "../lib/agent/run-agent";
+import { runAgent, preSearchQuery, isTrivialGreeting, resolvePreAttachWidget } from "../lib/agent/run-agent";
 import { getAgentConfig } from "../lib/agent/llm";
 
 const sse = (o) => "data: " + JSON.stringify(o) + "\n\n";
@@ -38,10 +38,11 @@ describe("pre-search", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1); // one LLM call in total
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body).messages;
-    // Results go in as context right before the question, never as a past tool call.
-    expect(sent.map((m) => m.role)).toEqual(["system", "system", "user"]);
+    // Results and pre-attached widget context go in right before the question, never as past tool calls.
+    expect(sent.map((m) => m.role)).toEqual(["system", "system", "system", "user"]);
     expect(sent[1].content).toMatch(/^KNOWLEDGE BASE RESULTS/);
     expect(sent[1].content).toContain("#037EF3");
+    expect(sent[2].content).toMatch(/^PRE-ATTACHED WIDGET \(COLOR_SWATCH_WIDGET\)/);
     expect(JSON.stringify(sent)).not.toContain('"tool_calls"');
     expect(r.steps[0]).toMatchObject({ id: "presearch", tool: "search_guidelines", status: "done" });
     expect(stepEvents.map((s) => s.status)).toEqual(["running", "done"]);
@@ -91,5 +92,59 @@ describe("pre-search", () => {
     expect(r.reply).toBe("tetap jawab");
     expect(r.steps[0].status).toBe("error");
     spy.mockRestore();
+  });
+
+  it("skips pre-search for trivial greetings and keeps search_guidelines available", async () => {
+    expect(isTrivialGreeting("halo!")).toBe(true);
+    expect(isTrivialGreeting("makasih ya")).toBe(true);
+    expect(isTrivialGreeting("pagi kak")).toBe(true);
+    expect(isTrivialGreeting("oke min")).toBe(true);
+    expect(isTrivialGreeting("halo apa warna biru aiesec?")).toBe(false);
+
+    const fetchMock = vi.fn().mockResolvedValue(stream(textTurn("Hai juga!")));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await runAgent({ message: "halo!", config: CFG });
+    expect(r.reply).toBe("Hai juga!");
+    expect(r.steps).toEqual([]);
+    const tools = JSON.parse(fetchMock.mock.calls[0][1].body).tools.map((t) => t.function.name);
+    expect(tools).toContain("search_guidelines");
+    expect(tools).toContain("show_widget");
+  });
+
+  it("pre-attaches standard widget in 1 turn and omits show_widget from turn-1 tools", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(stream(textTurn("AIESEC Blue #037EF3.")));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await runAgent({ message: "apa kode hex warna resmi aiesec", config: CFG });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(r.widgets[0]?.type).toBe("COLOR_SWATCH_WIDGET");
+    const tools = JSON.parse(fetchMock.mock.calls[0][1].body).tools.map((t) => t.function.name);
+    expect(tools).not.toContain("show_widget");
+    expect(tools).toContain("check_contrast");
+  });
+
+  it("matches pure brand intents and excludes other-tool or ambiguous prompts", () => {
+    expect(resolvePreAttachWidget("apa kode hex warna resmi aiesec")).toBe("COLOR_SWATCH");
+    expect(resolvePreAttachWidget("aturan clearspace logo aiesec")).toBe("LOGO_CLEARSPACE");
+    expect(resolvePreAttachWidget("singkatan resmi GV GTa GTe")).toBe("PRODUCT_GLOSSARY");
+    expect(resolvePreAttachWidget("siapa PIC approval konten?")).toBe("APPROVAL_PIC");
+
+    expect(resolvePreAttachWidget("tolong cek penulisan caption ini: gabung GT sekarang")).toBeNull();
+    expect(resolvePreAttachWidget("apakah teks putih di atas warna kuning aman?")).toBeNull();
+    expect(resolvePreAttachWidget("apa itu Parahyangan Essence?")).toBeNull();
+    expect(resolvePreAttachWidget("tolong linter teks produk ini")).toBeNull();
+    expect(resolvePreAttachWidget("cek folder drive logo terbaru")).toBeNull();
+    expect(resolvePreAttachWidget("resep nasi goreng warna merah")).toBeNull();
+  });
+
+  it("clears a pre-attached widget when the model declines as off-topic", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(stream(textTurn("Fokus dulu yuk! Aku khusus bantu soal branding dan desain AIESEC in Bandung.")));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await runAgent({ message: "desain warna baju lebaran", config: CFG });
+
+    expect(r.widgets).toEqual([]);
+    expect(r.widgetType).toBeNull();
   });
 });
