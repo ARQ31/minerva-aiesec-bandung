@@ -188,8 +188,8 @@ export async function sendDigestPreviewAction() {
   if (!getGmailConfig()) {
     return { ok: false, e: errorIndex("Gmail notifications are not configured yet.") };
   }
-  if (!(await rateLimit(`digest_preview:${v.email}`, { limit: 3, windowMs: 3_600_000 })).ok) {
-    return { ok: false, e: errorIndex("Preview limit reached (max 3 per hour). Please try again later.") };
+  if (!(await rateLimit(`digest_preview:${v.email}`, { limit: 5, windowMs: 3_600_000 })).ok) {
+    return { ok: false, e: errorIndex("Preview limit reached (max 5 per hour). Please try again later.") };
   }
   const res = await safe(async () => {
     const out = await sendWeeklyDigests(Date.now(), { onlyEmail: v.email, force: true });
