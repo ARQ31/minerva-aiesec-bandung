@@ -718,12 +718,16 @@ describe("Mentor actions: toggle & preview rate limit", () => {
     const r2 = await sendDigestPreviewAction();
     const r3 = await sendDigestPreviewAction();
     const r4 = await sendDigestPreviewAction();
+    const r5 = await sendDigestPreviewAction();
+    const r6 = await sendDigestPreviewAction();
 
-    // First 3 pass the rate limiter (hit not_configured because Supabase isn't set), 4th hits preview limit!
+    // First 5 pass the rate limiter (hit not_configured because Supabase isn't set), 6th hits preview limit!
     expect(r1.ok).toBe(false);
     expect(r2.ok).toBe(false);
     expect(r3.ok).toBe(false);
     expect(r4.ok).toBe(false);
-    expect(r4.e).not.toBe(r1.e); // distinct error index for preview rate limit
+    expect(r5.ok).toBe(false);
+    expect(r6.ok).toBe(false);
+    expect(r6.e).not.toBe(r1.e); // distinct error index for preview rate limit
   });
 });
