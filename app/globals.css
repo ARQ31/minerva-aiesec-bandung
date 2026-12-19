@@ -3088,7 +3088,7 @@ iframe {
 .contrast-score-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   padding-top: 8px;
   border-top: 1px dashed var(--border-hairline);
@@ -3155,6 +3155,36 @@ iframe {
   flex-direction: column;
   gap: 12px;
   padding-top: 4px;
+}
+
+.product-slide-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.product-deck-slider .bk-slider-bar {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.product-deck-slider .bk-slider-tabs {
+  padding: 3px;
+  gap: 2px;
+}
+
+.product-deck-slider .bk-slider-tab {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  height: 26px;
+}
+
+@media (max-width: 768px) {
+  .product-deck-slider .bk-slider-tab {
+    height: auto;
+    min-height: 44px;
+  }
 }
 
 .product-card-top-row {
@@ -14040,6 +14070,8 @@ body:has(.has-supergraphic) {
   .product-deck-slider .bk-slider-tab {
     flex: 0 0 auto;
     min-width: 56px;
+    height: auto;
+    min-height: 44px;
   }
 
   .bk-card-strip-item,

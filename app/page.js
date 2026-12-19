@@ -574,14 +574,6 @@ function ColorSwatchWidget({ data }) {
     triggerCopy(hex);
   };
 
-  const isRecommended = activeColor.recommendedText === contrastMode;
-  const ratingText =
-    contrastMode === "white"
-      ? activeColor.contrastRating?.white || "4.0:1 (AA Large)"
-      : activeColor.contrastRating?.black || "5.3:1 (AA Pass)";
-  const isAAA = ratingText.includes("AAA");
-  const isAA = ratingText.includes("AA Pass") || ratingText.includes("AA Large");
-
   return (
     <div className="gen-widget-card color-swatch-widget">
       <div className="gen-widget-header">
@@ -707,25 +699,6 @@ function ColorSwatchWidget({ data }) {
         </div>
 
         <div className="contrast-score-bar">
-          <div className="contrast-score-left">
-            <span
-              className={`wcag-pill ${isRecommended ? (isAAA ? "is-aaa" : "is-aa") : "is-warn"}`}
-            >
-              {isRecommended ? (
-                <>
-                  <CheckCircle size={13} weight="fill" aria-hidden="true" /> {ratingText} · Official Recommendation
-                </>
-              ) : (
-                <>
-                  <WarningCircle size={13} weight="fill" aria-hidden="true" /> {ratingText} · Contrast Caution
-                </>
-              )}
-            </span>
-            <span className="wcag-badge-row" aria-hidden="true">
-              <span className={`wcag-level-chip ${isAA || isAAA ? "is-pass" : ""}`}>AA</span>
-              <span className={`wcag-level-chip ${isAAA ? "is-pass" : ""}`}>AAA</span>
-            </span>
-          </div>
           <span className="contrast-advice-text">
             {activeColor.contrastNotes || "Use high-contrast text to keep feeds easy to read."}
           </span>
@@ -772,26 +745,6 @@ function LogoClearspaceWidget({ data }) {
         </div>
       </div>
 
-      {/* Filter Tabs: Don'ts | Do's */}
-      <div className="logo-widget-filter-bar">
-        <div className="gen-segmented-nav">
-          <button
-            type="button"
-            className={`gen-segmented-btn ${filterType === "dont" ? "active" : ""}`}
-            onClick={() => setFilterType("dont")}
-          >
-            Don&apos;ts ({donts.length})
-          </button>
-          <button
-            type="button"
-            className={`gen-segmented-btn ${filterType === "do" ? "active" : ""}`}
-            onClick={() => setFilterType("do")}
-          >
-            Do&apos;s ({dos.length})
-          </button>
-        </div>
-      </div>
-
       {/* Horizontal Carousel of RuleCard components */}
       <BrandKitCardCarousel
         items={displayedRules}
@@ -803,9 +756,26 @@ function LogoClearspaceWidget({ data }) {
         prevLabel="Previous logo rules"
         nextLabel="Next logo rules"
         headerLeft={
-          <h5 className="logo-rules-head-title" style={{ margin: 0, fontSize: "0.95rem" }}>
-            {filterType === "do" ? "Do's" : "Don'ts"}
-          </h5>
+          <div className="gen-segmented-nav" role="tablist" aria-label="Filter Do's or Don'ts">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filterType === "dont"}
+              className={`gen-segmented-btn ${filterType === "dont" ? "active" : ""}`}
+              onClick={() => setFilterType("dont")}
+            >
+              Don&apos;ts ({donts.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filterType === "do"}
+              className={`gen-segmented-btn ${filterType === "do" ? "active" : ""}`}
+              onClick={() => setFilterType("do")}
+            >
+              Do&apos;s ({dos.length})
+            </button>
+          </div>
         }
         renderItem={(r) => <RuleCard rule={r} />}
       />
@@ -867,23 +837,6 @@ function ProductGlossaryWidget({ data }) {
                     </span>
                     <span className="product-full-name">{p.name}</span>
                   </div>
-
-                  <button
-                    type="button"
-                    className={`btn-gen-copy ${isCopied ? "copied" : ""}`}
-                    onClick={() => handleCopyBoilerplate(p.code, p.boilerplate)}
-                    title="Copy official product description for proposals or captions"
-                  >
-                    {isCopied ? (
-                      <>
-                        <Check size={12} /> Boilerplate Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={12} /> Copy Boilerplate
-                      </>
-                    )}
-                  </button>
                 </div>
 
                 <p className="product-definition-text">{p.definition}</p>
@@ -911,6 +864,25 @@ function ProductGlossaryWidget({ data }) {
                       ))}
                     </div>
                   </div>
+                </div>
+
+                <div className="product-slide-footer">
+                  <button
+                    type="button"
+                    className={`btn-gen-copy ${isCopied ? "copied" : ""}`}
+                    onClick={() => handleCopyBoilerplate(p.code, p.boilerplate)}
+                    title="Copy official product description for proposals or captions"
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check size={12} /> Boilerplate Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={12} /> Copy Boilerplate
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             ),
