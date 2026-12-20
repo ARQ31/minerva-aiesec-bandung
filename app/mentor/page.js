@@ -23,7 +23,7 @@ import {
 } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Minerva Mentor", robots: { index: false, follow: false } };
+export const metadata = { title: "Team Leader Workspace", robots: { index: false, follow: false } };
 
 const SIGN_IN_ERRORS = { not_allowed: "This Google account is not registered as a mentor." };
 

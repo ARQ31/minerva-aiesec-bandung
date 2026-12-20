@@ -357,6 +357,20 @@ describe("handleTelegramChatMessage", () => {
       { tg: TG_CFG, ctaStore: mockCtaStore, chatStore: store, authCfg: AUTH_CFG, now }
     );
     expect((await store.getConversation(chatKey(777, SECRET), now)).messages).toEqual([]);
+
+    // Bare /start (e.g. after Delete/Clear chat) also resets conversation without calling LLM.
+    await store.saveConversation(chatKey(777, SECRET), {
+      messages: [{ role: "user", content: "old before start" }],
+      recentLogIds: [],
+    }, now);
+    mockRunAgent.mockClear();
+    const startRes = await handleTelegramChatMessage(
+      parseTelegramUpdate({ message: { chat: { id: 777, type: "private" }, text: "/start" } }),
+      { tg: TG_CFG, ctaStore: mockCtaStore, chatStore: store, authCfg: AUTH_CFG, now }
+    );
+    expect(startRes.command).toBe("new");
+    expect((await store.getConversation(chatKey(777, SECRET), now)).messages).toEqual([]);
+    expect(mockRunAgent).not.toHaveBeenCalled();
   });
 
   it("enforces daily limit before calling LLM and skips photos without downloading", async () => {

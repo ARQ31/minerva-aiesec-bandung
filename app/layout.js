@@ -33,7 +33,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Minerva · AI Onboarding Buddy & Brand Assistant, AIESEC in Bandung",
+  title: "Minerva",
   description:
     "Interactive AI Onboarding Buddy for the Brand & Marketing team and members at AIESEC in Bandung. Visual guidelines, HEX color palette, logo rules, and content SOPs.",
   keywords: [
