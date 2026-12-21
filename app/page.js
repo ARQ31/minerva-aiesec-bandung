@@ -1301,9 +1301,8 @@ function pickHeroGreeting(hour) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-const IMAGE_UPLOAD_ENABLED = false;
-
 export default function Home() {
+  const [imageUploadEnabled, setImageUploadEnabled] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -1360,7 +1359,10 @@ export default function Home() {
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (active && data) setViewer(data);
+        if (active && data) {
+          setViewer(data);
+          setImageUploadEnabled(Boolean(data.imageUploadEnabled));
+        }
       })
       .catch(() => { });
     return () => {
@@ -1480,7 +1482,7 @@ export default function Home() {
 
   const handleSendMessage = async (textToSend) => {
     // Widget buttons send text only; the typed message can carry the image.
-    const sendingImage = textToSend ? null : attachment;
+    const sendingImage = imageUploadEnabled && !textToSend ? attachment : null;
     const query = (textToSend || input).trim() || (sendingImage ? "Please review this design." : "");
     if (!query || isBusy || preparingImage || abortControllerRef.current) return;
     setQuickAskOpen(false);
@@ -2355,7 +2357,7 @@ export default function Home() {
           <div className={`input-section${isHomeEmpty ? " is-centered" : ""}`}>
             <div className="input-box-wrapper">
               <div className="composer-anchor" ref={composerAnchorRef}>
-                {IMAGE_UPLOAD_ENABLED && (attachment || preparingImage) && (
+                {imageUploadEnabled && (attachment || preparingImage) && (
                   <div className="attach-preview">
                     {preparingImage ? (
                       <span className="attach-preparing">Preparing image...</span>
@@ -2466,7 +2468,7 @@ export default function Home() {
 
                 <div className="input-bezel-shell">
                   <div className="input-pill-container">
-                    {IMAGE_UPLOAD_ENABLED && (
+                    {imageUploadEnabled && (
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -2476,7 +2478,7 @@ export default function Home() {
                       />
                     )}
                     <div className="composer-tools-group">
-                      {IMAGE_UPLOAD_ENABLED && (
+                      {imageUploadEnabled && (
                         <button
                           type="button"
                           className="btn-attach"

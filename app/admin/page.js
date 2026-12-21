@@ -11,9 +11,12 @@ import { PortalShell, NoticeCard } from "../../components/portal-shell";
 import { AdminDashboard } from "../../components/admin-dashboard";
 import { LearningReview } from "../../components/learning-review";
 import { KbManager } from "../../components/kb-manager";
+import { FeatureSettings } from "../../components/feature-settings";
 import { getLearningStore } from "../../lib/learning/store";
 import { getKbUploadStore } from "../../lib/kb/upload-store";
+import { isImageUploadEnabled } from "../../lib/app-settings";
 import { learningOkText, learningErrorText } from "../../lib/learning/messages";
+import { toggleImageUploadAction } from "./settings-actions";
 import {
   approveLessonAction,
   rejectLessonAction,
@@ -172,19 +175,27 @@ export default async function AdminPage({ searchParams }) {
   }
   const learningErr = learningErrorText(params?.le);
 
-  let kbDocuments = [];
-  let kbJobs = [];
-  let kbLoadError = null;
-  const kbStore = getKbUploadStore();
-  if (kbStore) {
-    try {
-      [kbDocuments, kbJobs] = await Promise.all([kbStore.listDocuments(), kbStore.listJobs(20)]);
-    } catch (err) {
-      console.warn("[Admin] KB data load failed:", err.message);
-      kbLoadError =
-        "Knowledge base upload tables are not ready in Supabase yet. Run supabase/schema-kb-upload.sql first.";
-    }
-  }
+  const [kbResult, imageUploadEnabled] = await Promise.all([
+    (async () => {
+      const kbStore = getKbUploadStore();
+      if (!kbStore) return { docs: [], jobs: [], error: null };
+      try {
+        const [docs, jobs] = await Promise.all([kbStore.listDocuments(), kbStore.listJobs(20)]);
+        return { docs, jobs, error: null };
+      } catch (err) {
+        console.warn("[Admin] KB data load failed:", err.message);
+        return {
+          docs: [],
+          jobs: [],
+          error: "Knowledge base upload tables are not ready in Supabase yet. Run supabase/schema-kb-upload.sql first.",
+        };
+      }
+    })(),
+    isImageUploadEnabled(),
+  ]);
+  const kbDocuments = kbResult.docs;
+  const kbJobs = kbResult.jobs;
+  const kbLoadError = kbResult.error;
 
   return shell(
     <>
@@ -194,6 +205,10 @@ export default async function AdminPage({ searchParams }) {
         </p>
       )}
       <AdminDashboard stats={s} days={days} />
+      <FeatureSettings
+        imageUploadEnabled={imageUploadEnabled}
+        toggleImageUploadAction={toggleImageUploadAction}
+      />
       <KbManager initialDocuments={kbDocuments} initialJobs={kbJobs} loadError={kbLoadError} />
       <LearningReview
         pending={pendingLessons}

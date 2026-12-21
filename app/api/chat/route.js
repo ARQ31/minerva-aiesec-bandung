@@ -30,6 +30,7 @@ import { getViewer } from "../../../lib/cta/service";
 import { captureCorrection } from "../../../lib/learning/capture";
 import { getLearningStore } from "../../../lib/learning/store";
 import { getKbUploadStore } from "../../../lib/kb/upload-store";
+import { isImageUploadEnabled } from "../../../lib/app-settings";
 
 // Vercel: allow up to 60s per request (agent timeout defaults to 45s, the rest
 // is for the fallback). Lower plans may cap this.
@@ -426,6 +427,12 @@ export async function POST(request) {
       return NextResponse.json({ error: "Request payload is too large." }, { status: 413 });
     }
     if (attachment) {
+      if (!(await isImageUploadEnabled())) {
+        return NextResponse.json(
+          { error: "Design image upload is currently disabled by an admin." },
+          { status: 403 }
+        );
+      }
       const imgLimit = await rateLimit(`img:${clientIp}`, { limit: IMAGE_RATE_LIMIT_PER_MINUTE });
       if (!imgLimit.ok) {
         return NextResponse.json(

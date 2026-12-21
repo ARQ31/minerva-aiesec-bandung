@@ -6,6 +6,10 @@ import { getContentBrief, fillApprovalTemplate, sanitizeDraftParams } from "../l
 import { buildWidgetPayload } from "../lib/chat-engine";
 import { runTool } from "../lib/agent/tools";
 
+vi.mock("../lib/app-settings", () => ({
+  isImageUploadEnabled: async () => true,
+}));
+
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 describe("design color check", () => {

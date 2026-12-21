@@ -641,6 +641,7 @@ describe("webhook and cron routes", () => {
       isNewie: false,
       isMentor: false,
       isAdmin: false,
+      imageUploadEnabled: false,
     });
 
     const { getAuthConfig, createSession } = await import("../lib/admin-auth");
@@ -653,6 +654,7 @@ describe("webhook and cron routes", () => {
       isNewie: false,
       isMentor: true,
       isAdmin: false,
+      imageUploadEnabled: false,
     });
   });
 
