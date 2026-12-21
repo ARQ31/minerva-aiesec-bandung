@@ -16,7 +16,7 @@ import { createMemorySharedState } from "../lib/shared-state/memory";
 
 const mockRunAgent = vi.fn();
 const mockCaptureCorrection = vi.fn(async () => true);
-const mockLogChat = vi.fn(async () => "11111111-1111-4111-8111-111111111111");
+const mockLogChat = vi.fn(async (entry) => entry?.id || "11111111-1111-4111-8111-111111111111");
 const mockSaveFeedback = vi.fn(async () => true);
 const mockCtaStore = {
   findNewieByChat: vi.fn(),
@@ -333,14 +333,23 @@ describe("handleTelegramChatMessage", () => {
 
     const logArg = mockLogChat.mock.calls[0][0];
     expect(logArg.source).toBe("telegram");
+    expect(logArg.id).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(r1.logId).toBe(logArg.id);
     expect(JSON.stringify(logArg)).not.toContain("777");
     expect(JSON.stringify(logArg)).not.toContain(LINKED_MEMBER.email);
 
-    const sendCall = tg.calls.find((c) => c.method === "sendMessage");
+    expect(mockRunAgent.mock.calls[0][0].config.maxOutputTokens).toBe(900);
+
+    const typingIdx = tg.calls.findIndex((c) => c.method === "sendChatAction");
+    const sendIdx = tg.calls.findIndex((c) => c.method === "sendMessage");
+    expect(typingIdx).toBe(0);
+    expect(sendIdx).toBeGreaterThan(typingIdx);
+
+    const sendCall = tg.calls[sendIdx];
     expect(sendCall.body.text).toContain("<b>AIESEC Blue</b>");
     expect(sendCall.body.reply_markup.inline_keyboard[0]).toEqual([
-      { text: "Helpful", callback_data: "fb:11111111-1111-4111-8111-111111111111:1" },
-      { text: "Not helpful", callback_data: "fb:11111111-1111-4111-8111-111111111111:-1" },
+      { text: "Helpful", callback_data: `fb:${logArg.id}:1` },
+      { text: "Not helpful", callback_data: `fb:${logArg.id}:-1` },
     ]);
 
     // After 31 minutes, memory expires.
@@ -416,6 +425,53 @@ describe("handleTelegramChatMessage", () => {
     expect(res.isFallback).toBe(true);
     const sendCall = tg.calls.find((c) => c.method === "sendMessage");
     expect(sendCall.body.text).not.toContain("boom stack detail");
+  });
+
+  it("respects TELEGRAM_MAX_OUTPUT_TOKENS cap clamped to AGENT_MAX_OUTPUT_TOKENS and clears typing timer on rate limit", async () => {
+    vi.stubEnv("TELEGRAM_MAX_OUTPUT_TOKENS", "650");
+    vi.stubEnv("AGENT_MAX_OUTPUT_TOKENS", "1500");
+    const tg = makeTelegramFetchMock();
+    vi.stubGlobal("fetch", tg.fn);
+    mockCtaStore.findNewieByChat.mockResolvedValue(LINKED_MEMBER);
+    mockRunAgent.mockResolvedValue({ reply: "Short reply", widgets: [], steps: [], tokens: 20 });
+
+    const { handleTelegramChatMessage } = await import("../lib/telegram-chat");
+    const now = Date.now();
+    await handleTelegramChatMessage(
+      parseTelegramUpdate({ message: { chat: { id: 777, type: "private" }, text: "Hi" } }),
+      { tg: TG_CFG, ctaStore: mockCtaStore, authCfg: AUTH_CFG, now }
+    );
+    expect(mockRunAgent.mock.calls[0][0].config.maxOutputTokens).toBe(650);
+
+    vi.stubEnv("TELEGRAM_MAX_OUTPUT_TOKENS", "2000");
+    vi.stubEnv("AGENT_MAX_OUTPUT_TOKENS", "800");
+    await handleTelegramChatMessage(
+      parseTelegramUpdate({ message: { chat: { id: 777, type: "private" }, text: "Hi again" } }),
+      { tg: TG_CFG, ctaStore: mockCtaStore, authCfg: AUTH_CFG, now }
+    );
+    expect(mockRunAgent.mock.calls[1][0].config.maxOutputTokens).toBe(800);
+
+    // Log failure does not block Telegram reply and clears saved logId.
+    mockLogChat.mockRejectedValueOnce(new Error("supabase timeout"));
+    const res = await handleTelegramChatMessage(
+      parseTelegramUpdate({ message: { chat: { id: 777, type: "private" }, text: "Log fail test" } }),
+      { tg: TG_CFG, ctaStore: mockCtaStore, authCfg: AUTH_CFG, now }
+    );
+    expect(res.chat).toBe(true);
+    expect(res.logId).toBeNull();
+
+    // Early typing indicator fires and interval is cleared when daily limit blocks.
+    vi.stubEnv("TELEGRAM_CHAT_DAILY_LIMIT", "1");
+    const clearSpy = vi.spyOn(globalThis, "clearInterval");
+    tg.calls.length = 0;
+    const limited = await handleTelegramChatMessage(
+      parseTelegramUpdate({ message: { chat: { id: 777, type: "private" }, text: "Blocked" } }),
+      { tg: TG_CFG, ctaStore: mockCtaStore, authCfg: AUTH_CFG, now }
+    );
+    expect(limited.limited).toBe(true);
+    expect(tg.calls[0].method).toBe("sendChatAction");
+    expect(clearSpy).toHaveBeenCalled();
+    clearSpy.mockRestore();
   });
 });
 
