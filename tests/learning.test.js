@@ -9,6 +9,7 @@ import {
   groupCandidates,
   buildLessonPrompt,
   parseLessonJson,
+  parseLessonsJson,
   formatLessonsContext,
 } from "../lib/learning/logic";
 import { embedQuery, clearEmbedQueryCache } from "../lib/kb/embed.js";
@@ -30,12 +31,26 @@ describe("lib/learning/logic", () => {
       expect(looksLikeCorrection("Ralat ya, warna utamanya #037EF3")).toBe(true);
       expect(looksLikeCorrection("Actually that is wrong, it should be Lato")).toBe(true);
       expect(looksLikeCorrection("That info is incorrect")).toBe(true);
+      expect(looksLikeCorrection("oiya untuk sekarang sudah tidak menggunakan raleway ya di LnP, sekarang pakenya hrus lato mostly")).toBe(true);
+      expect(looksLikeCorrection("Udah gak pake bit.ly lagi, ganti ke aiesec.or.id ya")).toBe(true);
+      expect(looksLikeCorrection("Aturan baru sekarang pindah ke Lato")).toBe(true);
+      expect(looksLikeCorrection("We no longer use Raleway for LnP, we switched to Lato")).toBe(true);
+      expect(looksLikeCorrection("That guideline is outdated; please don't use bit.ly anymore")).toBe(true);
+      expect(looksLikeCorrection("It should be #037EF3 instead of #0041CD")).toBe(true);
+      expect(looksLikeCorrection("The approval flow has been updated to require LCVP sign-off")).toBe(true);
+      expect(looksLikeCorrection("FYI the font changed to Lato")).toBe(true);
+      expect(looksLikeCorrection("Just a correction: use Global Volunteer, not GV Volunteer")).toBe(true);
     });
 
     it("ignores plain questions and does not match substrings inside words", () => {
       expect(looksLikeCorrection("Warna resmi AIESEC in Bandung apa saja?")).toBe(false);
       expect(looksLikeCorrection("Bagaimana alur approval konten Instagram?")).toBe(false);
       expect(looksLikeCorrection("Apakah masalah ini boleh dibahas?")).toBe(false); // "salah" inside "masalah"
+      expect(looksLikeCorrection("Apa update event bulan ini?")).toBe(false);
+      expect(looksLikeCorrection("Sekarang jam berapa ya?")).toBe(false);
+      expect(looksLikeCorrection("What is the latest update?")).toBe(false);
+      expect(looksLikeCorrection("Can we use Lato for headlines?")).toBe(false);
+      expect(looksLikeCorrection("What should we post today?")).toBe(false);
       expect(looksLikeCorrection("")).toBe(false);
       expect(looksLikeCorrection(null)).toBe(false);
     });
@@ -156,6 +171,32 @@ describe("lib/learning/logic", () => {
       expect(parseLessonJson(null)).toBeNull();
       expect(parseLessonJson({ isCorrection: "yes" })).toBeNull();
       expect(parseLessonJson({ isCorrection: true, lesson: "   " })).toBeNull();
+    });
+
+    it("parses multi-lesson arrays, skips invalid entries, caps at 5, and preserves legacy compatibility", () => {
+      const multi = parseLessonsJson({
+        lessons: [
+          { lesson: "Gunakan Lato untuk LnP", topic: "Font", conflictsWithGuidelines: true, conflictNote: "Dokumen lama Raleway", sourceIndex: 1 },
+          { lesson: "   ", topic: "Skip" },
+          { lesson: "Label Figma bukan bagian desain", topic: "Figma", conflictsWithGuidelines: false, sourceIndex: 0 },
+          { lesson: "A", sourceIndex: -5 },
+          { lesson: "B" },
+          { lesson: "C" },
+          { lesson: "D" },
+        ],
+      });
+      expect(multi).toHaveLength(5);
+      expect(multi[0].sourceIndex).toBe(1);
+      expect(multi[0].conflictNote).toBe("Dokumen lama Raleway");
+      expect(multi[1].sourceIndex).toBe(0);
+      expect(multi[2].sourceIndex).toBe(0);
+
+      expect(parseLessonsJson({ lessons: [] })).toEqual([]);
+      expect(parseLessonsJson({ isCorrection: true, lesson: "Legacy lesson", topic: "CTA" })).toEqual([
+        { isCorrection: true, lesson: "Legacy lesson", topic: "CTA", conflictsWithGuidelines: false, conflictNote: null, sourceIndex: 0 },
+      ]);
+      expect(parseLessonsJson({ isCorrection: false, lesson: "" })).toEqual([]);
+      expect(parseLessonsJson(null)).toBeNull();
     });
   });
 
@@ -454,6 +495,53 @@ describe("lib/learning/worker & /api/cron/learning", () => {
     expect(purgedBefore).toBe(new Date(now - 30 * 86_400_000).toISOString());
   });
 
+  it("extracts multiple distinct lessons from one conversation group with their respective examples", async () => {
+    const now = Date.parse("2026-10-01T12:00:00Z");
+    const oldIso = new Date(now - 60 * 60_000).toISOString();
+    const conv = "c".repeat(64);
+    const candidates = [
+      { id: "11111111-1111-4111-8111-111111111111", created_at: oldIso, conv_hash: conv, origin: "chat", question: "Review desain?", answer_excerpt: "Label FGL aneh", correction: "Tulisan FGL bukan bagian desain" },
+      { id: "22222222-2222-4222-8222-222222222222", created_at: oldIso, conv_hash: conv, origin: "chat", question: "Font LnP?", answer_excerpt: "Pakai Raleway", correction: "Sekarang sudah tidak menggunakan Raleway, pakai Lato" },
+    ];
+    const inserted = [];
+    const deleted = [];
+    const store = {
+      listDueCandidates: async () => candidates,
+      nearestLesson: async () => null,
+      bumpSupport: async () => {},
+      insertLesson: async (row) => inserted.push(row),
+      deleteCandidates: async (ids) => deleted.push(...ids),
+      purgeOldCandidates: async () => {},
+    };
+    const completeJsonFn = vi.fn(async ({ messages }) => {
+      const parsedPayload = JSON.parse(messages[1].content);
+      expect(parsedPayload.corrections).toHaveLength(2);
+      expect(parsedPayload.corrections[0].index).toBe(0);
+      expect(parsedPayload.corrections[1].index).toBe(1);
+      return {
+        json: {
+          lessons: [
+            { lesson: "Abaikan label UI Figma saat review desain", topic: "Figma", conflictsWithGuidelines: false, sourceIndex: 0 },
+            { lesson: "Untuk LnP sekarang gunakan Lato, bukan Raleway", topic: "Typography", conflictsWithGuidelines: true, conflictNote: "Guideline lama menyebut Raleway", sourceIndex: 1 },
+          ],
+        },
+      };
+    });
+    const res = await processCandidates({
+      now,
+      minAgeMs: 30 * 60_000,
+      store,
+      agentConfig: { baseUrl: "https://llm.test", apiKey: "k", model: "m" },
+      embedConfig: { baseUrl: "https://llm.test", apiKey: "k", model: "e" },
+      deps: { completeJson: completeJsonFn, embedQuery: async () => [0, 1], searchKnowledge: async () => ({ results: [] }) },
+    });
+    expect(res).toEqual({ checked: 2, lessonsCreated: 2, merged: 0, discarded: 0, failed: 0 });
+    expect(inserted).toHaveLength(2);
+    expect(inserted[0].examples[0].question).toBe("Review desain?");
+    expect(inserted[1].examples[0].question).toBe("Font LnP?");
+    expect(deleted).toEqual(["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"]);
+  });
+
   it("rejects missing or wrong CRON_SECRET on /api/cron/learning with 401", async () => {
     const prevSecret = process.env.CRON_SECRET;
     process.env.CRON_SECRET = "cron-secret-at-least-16-chars";
@@ -653,7 +741,7 @@ describe("admin learning actions, feedback route, and LearningReview UI", () => 
         toggleCaptureAction: async () => {},
       })
     );
-    expect(html).toContain("Self-Learning Agent");
+    expect(html).toContain("Guided Learning Agent");
     expect(html).toContain('role="tooltip"');
     expect(html).toContain("info-tip-btn");
     expect(html).toContain('role="switch"');
