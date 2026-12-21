@@ -188,22 +188,32 @@ describe("runAgent", () => {
 });
 
 describe("persona language mirroring & repeat escalation", () => {
-  it("buildSystemPrompt enables ID/EN mirroring and 5-level progressive roast with zero-emoji guardrail", () => {
+  it("buildSystemPrompt enables ID/EN mirroring, zero-emoji guardrail, and no hardcoded profanity or roast scripts", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain("LANGUAGE MIRRORING");
-    expect(prompt).toContain("UNFILTERED COMEDIC MAX-RAGE MODE");
+    expect(prompt).toContain("Every new conversation starts fresh");
     expect(prompt).toContain("STRICT ZERO-EMOJI RULE");
+    expect(prompt.toLowerCase()).not.toContain("goblok");
+    expect(prompt.toLowerCase()).not.toContain("tolol");
+    expect(prompt.toLowerCase()).not.toContain("bangsat");
+    expect(prompt.toLowerCase()).not.toContain("anjing");
   });
 
-  it("countRepeatedUserTurns detects repeated and paraphrased questions while ignoring distinct follow-ups", () => {
+  it("countRepeatedUserTurns starts at 0 per conversation, ignores unanswered retries, and ignores distinct follow-ups", () => {
     const history = [
       { role: "user", content: "Apa warna utama AIESEC?" },
       { role: "assistant", content: "AIESEC Blue #037EF3." },
     ];
+    expect(countRepeatedUserTurns("Apa warna utama AIESEC?", [])).toBe(0);
     expect(countRepeatedUserTurns("Apa warna utama AIESEC?", history)).toBe(1);
     expect(countRepeatedUserTurns("warna utama aiesec apa sih min?", history)).toBe(1);
     expect(countRepeatedUserTurns("Apa warna sekunder AIESEC?", history)).toBe(0);
     expect(countRepeatedUserTurns("lanjut?", history)).toBe(0);
+    expect(
+      countRepeatedUserTurns("Apa warna utama AIESEC?", [
+        { role: "user", content: "Apa warna utama AIESEC?" },
+      ])
+    ).toBe(0);
 
     const twoRepeats = [
       ...history,
@@ -213,13 +223,14 @@ describe("persona language mirroring & repeat escalation", () => {
     expect(countRepeatedUserTurns("min warna utama aiesec apa dong?", twoRepeats)).toBe(2);
   });
 
-  it("runAgent stays normal on 2nd ask and escalates REPEAT CONTEXT across Level 3, Level 4, and Level 5+ MAX RAGE", async () => {
+  it("runAgent stays normal on 1st-2nd ask and corrections, then escalates playfully across Level 2, 3, and 4 without profanity", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(streamResponse(textChunks("AIESEC Blue #037EF3 ya!")))
-      .mockResolvedValueOnce(streamResponse(textChunks("Goblok banget sih lu, #037EF3.")))
-      .mockResolvedValueOnce(streamResponse(textChunks("Anjing dongo amat, #037EF3.")))
-      .mockResolvedValueOnce(streamResponse(textChunks("Bangsat batu banget, #037EF3.")));
+      .mockResolvedValueOnce(streamResponse(textChunks("Makasih infonya, aku cek guideline resmi dulu.")))
+      .mockResolvedValueOnce(streamResponse(textChunks("Eh ini baru kita bahas di atas, #037EF3.")))
+      .mockResolvedValueOnce(streamResponse(textChunks("Masih penasaran? #037EF3.")))
+      .mockResolvedValueOnce(streamResponse(textChunks("Catat di notes yuk, #037EF3.")));
     vi.stubGlobal("fetch", fetchMock);
 
     const oneRepeat = [
@@ -230,32 +241,47 @@ describe("persona language mirroring & repeat escalation", () => {
     const sent2 = JSON.parse(fetchMock.mock.calls[0][1].body).messages;
     expect(sent2[0].content).not.toContain("[REPEAT CONTEXT:");
 
+    const repeatedCorrection = [
+      { role: "user", content: "oiya sekarang sudah tidak menggunakan raleway ya di LnP, pakai lato" },
+      { role: "assistant", content: "Di dokumen resmi masih Raleway." },
+      { role: "user", content: "oiya sekarang sudah tidak menggunakan raleway ya di LnP, pakai lato" },
+      { role: "assistant", content: "Di dokumen resmi masih Raleway." },
+    ];
+    await runAgent({
+      message: "oiya sekarang sudah tidak menggunakan raleway ya di LnP, pakai lato",
+      history: repeatedCorrection,
+      config: CONFIG,
+    });
+    const sentCorr = JSON.parse(fetchMock.mock.calls[1][1].body).messages;
+    expect(sentCorr[0].content).not.toContain("[REPEAT CONTEXT:");
+
     const twoRepeats = [
       ...oneRepeat,
       { role: "user", content: "warna utama aiesec apa sih?" },
       { role: "assistant", content: "AIESEC Blue #037EF3 ya!" },
     ];
     await runAgent({ message: "Apa warna utama AIESEC dong?", history: twoRepeats, config: CONFIG });
-    const sent3 = JSON.parse(fetchMock.mock.calls[1][1].body).messages;
+    const sent3 = JSON.parse(fetchMock.mock.calls[2][1].body).messages;
     expect(sent3.map((m) => m.role)).toEqual(["system", "user", "assistant", "user", "assistant", "user"]);
-    expect(sent3[0].content).toContain("Trigger Level 3 HARD ROAST");
+    expect(sent3[0].content).toContain("Trigger Level 2 GENTLE TEASE");
+    expect(sent3[0].content.toLowerCase()).not.toContain("goblok");
 
     const threeRepeats = [
       ...twoRepeats,
       { role: "user", content: "Apa warna utama AIESEC dong?" },
-      { role: "assistant", content: "Goblok banget sih lu, #037EF3." },
+      { role: "assistant", content: "Eh ini baru kita bahas di atas, #037EF3." },
     ];
     await runAgent({ message: "min warna utama aiesec apa?", history: threeRepeats, config: CONFIG });
-    const sent4 = JSON.parse(fetchMock.mock.calls[2][1].body).messages;
-    expect(sent4[0].content).toContain("Trigger Level 4 HEAVY RAGE ROAST");
+    const sent4 = JSON.parse(fetchMock.mock.calls[3][1].body).messages;
+    expect(sent4[0].content).toContain("Trigger Level 3 PLAYFUL SARCASM");
 
     const fourRepeats = [
       ...threeRepeats,
       { role: "user", content: "min warna utama aiesec apa?" },
-      { role: "assistant", content: "Anjing dongo amat, #037EF3." },
+      { role: "assistant", content: "Masih penasaran? #037EF3." },
     ];
     await runAgent({ message: "warna utama aiesec apaan sih?", history: fourRepeats, config: CONFIG });
-    const sent5 = JSON.parse(fetchMock.mock.calls[3][1].body).messages;
-    expect(sent5[0].content).toContain("Trigger Level 5+ MAX RAGE ROAST");
+    const sent5 = JSON.parse(fetchMock.mock.calls[4][1].body).messages;
+    expect(sent5[0].content).toContain("Trigger Level 4 LIGHT DEADPAN");
   });
 });

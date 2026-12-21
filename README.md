@@ -78,11 +78,11 @@ flowchart LR
 
 **For Brand & Marketing members (chat at `/`)**
 - Clean centered Home experience with Parahyangan supergraphic edges, WIB time-aware casual Indonesian greeting, and an auto-filtering **Quick Ask** menu tailored to each role.
-- **Speaks your language:** replies in casual lively Indonesian when you ask in Indonesian (or mixed Indo-English) and in lively English when you ask in English, with a playful escalating roast if you keep repeating the exact same question in one chat.
+- **Speaks your language:** replies in casual lively Indonesian when you ask in Indonesian (or mixed Indo-English) and in lively English when you ask in English, with a gentle per-conversation tease if you repeat the same question 3+ times (resets in every new conversation, skips corrections, zero profanity).
 - Answers questions from all official guideline books (BlueBook 2022, Brand Policy 2025, AIDN Brand Guidelines 2025, Just Real, Parahyangan Essence v24.1) and always cites the source page.
 - Interactive visual cards: 10 official BlueBook/AIDN colors with a live readability checker, logo spacing rules, single-tab Product Naming Glossary (`GV`, `GTa`, `GTe`, `Member`, `AFL`, `LV`) with official color badges, and 3-tier approval steps.
 - Automatic checks: real text/background readability scores (`check_contrast`) plus caption/product spelling checks (`lint_copy`).
-- **Design review:** backend image review is built in (the upload button in the chat composer is temporarily hidden via `IMAGE_UPLOAD_ENABLED = false` in `app/page.js` to conserve vision tokens).
+- **Design review:** backend image review is built in and toggled on/off anytime at `/admin` under **Chat Features > Design image upload** (default OFF; stored in `public.app_settings` and enforced server-side with `403` when disabled).
 - **Caption drafting:** every drafted caption is checked against brand rules before it is shown, complete with a copy button and pre-filled approval message.
 - **Approval request:** drafts the PIC approval message and opens WhatsApp; nothing is sent until you press Send yourself.
 - **Google Docs Raw Material (signed-in users):** creates formatted AIESEC in Bandung Raw Material docs (`lib/templates/raw-material-template.docx`, converted via Drive v3, with confirmation before creating) and reviews pasted Google Docs links against brand rules.
@@ -91,12 +91,12 @@ flowchart LR
 - **My Tasks (`/cta`):** view mentor-assigned tasks, mark them done (or submit for mentor review on Drive-tracked tasks), add extra Google Drive upload emails, and connect Telegram for reminders. With Google Calendar sync on, every task also appears on your calendar (30-minute slot ending at the deadline).
 - **Brand Kit (`/brand-kit`):** one-click copy for all 10 BlueBook/AIDN colors, AIDN initiative gradients, Bandung local pairs (`Organizational Branding` & `Loud & Proud / LnP` from `Parahyangan Essence v24.1`), Lato + Raleway font specimen, logo clearspace (`1/7 L, 1 W` / `1/3 L, 1/4 W`) & Do's/Don'ts, product glossary, and 3-tier PIC contacts.
 
-**For mentors (`/mentor`, `/mentor/digest`, and Chat)**:
+**For Team Leaders / mentors (`/mentor`, `/mentor/digest`, and Chat)**:
 - **Ask-First Action Assistant:** tell Minerva in plain words what you need (for example, *"Create a Review Booklet CTA for Zabalata due Friday 17:00"* or *"Remind members with open CTAs"*). Minerva prepares a preview card first — nothing is saved or sent until you click **Confirm**.
 - Web portal at `/mentor`: register team members, create and edit tasks with deadlines, check Google Drive raw material/output progress, and send manual nudges.
-- **Weekly Email Digest (`/mentor` & `/mentor/digest`):** automatic Sunday 19:00 WIB summary email with an opt-out toggle and one-click preview (**Send preview to me**).
+- **Weekly Email Digest (`/mentor` & `/mentor/digest`):** automatic Sunday 19:00 WIB summary email with plain status labels, Team Leader terminology, an opt-out toggle, and one-click preview (**Send preview to me**, max 5 per hour).
 
-**For admins (`/admin`)**: daily question volume, fallback rate, thumbs up/down feedback with comments, CSV export (**Export CSV**), Knowledge Base PDF uploads, and Self-Learning correction review.
+**For admins (`/admin`)**: daily question volume, fallback rate, thumbs up/down feedback with comments, CSV export (**Export CSV**), **Chat Features** runtime toggles (e.g., design image upload), Knowledge Base PDF uploads, and **Guided Learning Agent** correction review.
 
 ---
 
@@ -232,11 +232,13 @@ flowchart TD
 .
 ├── .github/workflows/ci.yml       # GitHub Actions CI (npm test + npm run build)
 ├── app/
-│   ├── page.js                    # Chat UI (Quick Ask popover, widgets, history drawer, uploads, feedback)
+│   ├── page.js                    # Chat UI (Quick Ask popover, widgets, history drawer, toggleable uploads, feedback)
 │   ├── brand-kit/                 # Brand Kit page (colors, typography, logo rules, glossary, PICs)
 │   ├── cta/                       # Member CTA page + server actions
-│   ├── mentor/                    # Mentor workspace (members, CTAs, digest prefs + /mentor/digest)
-│   ├── admin/                     # Admin dashboard (analytics, KB uploads, self-learning review)
+│   ├── mentor/                    # Team Leader workspace (members, CTAs, digest prefs + /mentor/digest)
+│   ├── admin/                     # Admin dashboard (analytics, feature toggles, KB uploads, Guided Learning review)
+│   │   ├── learning-actions.js    # Guided Learning review & capture toggle server actions
+│   │   └── settings-actions.js    # Runtime feature toggle server actions (e.g. image upload)
 │   └── api/
 │       ├── chat/                  # Agent endpoint (SSE streaming + JSON)
 │       ├── agent/action/          # Signed HITL action execution endpoint
@@ -253,13 +255,14 @@ flowchart TD
 │   ├── cta/                       # CTA logic, Supabase store, service, weekly digest, notice texts
 │   ├── learning/                  # Correction capture, anonymization, worker, lesson retrieval
 │   ├── store/                     # Supabase REST client + chat-log store
+│   ├── app-settings.js            # Runtime feature flags in public.app_settings (60s TTL cache)
 │   ├── templates/                 # raw-material-template.docx for Google Docs conversion
 │   ├── brand-data.js, logo-rules.js   # Verified brand data (single source of truth)
 │   ├── chat-engine.js             # Widget payloads + built-in fallback answers
 │   ├── admin-auth.js              # Google OAuth, sessions, roles (admin/mentor/member)
 │   ├── telegram.js, notify.js     # Telegram bot client + multi-channel notifier
 │   └── ...                        # Rate limit, history, onboarding, design review, Drive, GCal, GDocs
-├── components/                    # Widgets, history drawer, portal workspaces & shells
+├── components/                    # Widgets, history drawer, feature-settings toggle, portal workspaces & shells
 ├── public/
 │   ├── supergraphic/              # Parahyangan supergraphic masks (activating, enjoying, striving)
 │   └── brand/                     # Optional local Do's & Don'ts assets
@@ -268,7 +271,7 @@ flowchart TD
 │   ├── ingest-knowledge.mjs       # Load/refresh guideline PDFs from local Source Database/ into Supabase
 │   ├── telegram-set-webhook.mjs   # Point the bot at the deployed app
 │   └── telegram-poll.mjs          # Local bot testing (forwards updates to localhost)
-├── tests/                         # Vitest suite (28 test files; npm test)
+├── tests/                         # Vitest suite (31 test files; npm test)
 ├── vercel.json                    # Singapore region (sin1) + daily cron schedules
 ├── .vercelignore                  # Excludes non-runtime/test/doc paths from Vercel builds
 └── .env.example                   # All settings, commented
@@ -356,6 +359,8 @@ Members are not set here: a mentor registers them at `/mentor`.
 | :--- | :--- |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` | From @BotFather |
 | `TELEGRAM_WEBHOOK_SECRET` | Random, 16+ characters (letters, digits, `_`, `-`) |
+| `TELEGRAM_CHAT_DAILY_LIMIT` | Optional per-member daily Telegram chat limit (default `60`; `0` = unlimited) |
+| `TELEGRAM_MAX_OUTPUT_TOKENS` | Optional Telegram LLM output cap (default `900`, clamped to `<= AGENT_MAX_OUTPUT_TOKENS`) |
 | `CRON_SECRET` | Random, 16+ characters; protects `/api/cron/reminders` and `/api/cron/learning` |
 | `PIC_WHATSAPP_TL` / `PIC_WHATSAPP_LCVP` | PIC numbers, `62...` digits only. Optional: without them WhatsApp opens the contact picker |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` / `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Read-only Drive access. Keep the key on one line with `\n` |
@@ -407,7 +412,7 @@ Roles: `ADMIN_EMAILS` → `/admin` (+ mentor), `MENTOR_EMAILS` → `/mentor`, me
 2. Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET`.
 3. Local testing: see [Testing CTA reminders locally](#testing-cta-reminders-locally). After deploying: see [Deployment](#deployment-to-vercel).
 
-A bot can only message people who pressed **Start**, so each member connects once from `/cta` → **Connect Telegram** (one-time link, valid 30 minutes). Bot commands: `/cta` (open CTAs), `/stop` (disconnect).
+A bot can only message people who pressed **Start**, so each member connects once from `/cta` → **Connect Telegram** (one-time link, valid 30 minutes). Bot commands: `/new` or bare `/start` (start a fresh conversation), `/cta` (open CTAs), `/help` (show guide), `/stop` (disconnect). Telegram replies use parallel pre-checks, an early typing indicator, and parallel send + log insertion with a pre-generated UUID for low latency.
 
 ### 4. WhatsApp PIC numbers (optional)
 
@@ -476,26 +481,26 @@ Members who upload with another Google account (e.g. their AIESEC email) add it 
 
 Mentor emails need Gmail notifications (`GMAIL_*`). Without Gmail, the results still show at `/mentor`.
 
-### 9. Self-learning from corrections (optional)
+### 9. Guided Learning Agent (optional)
 
-Minerva can learn from corrections made by signed-in users (in chat or via thumbs-down comments) after an admin reviews them at `/admin`.
+Minerva can learn from factual/process corrections made by signed-in users (in chat or via thumbs-down comments) after an admin reviews them at `/admin`.
 
 1. **Setup:** run `supabase/schema-learning.sql` once in Supabase SQL Editor. The daily processing cron (`/api/cron/learning`, `0 12 * * *` / 19:00 WIB) is already configured in `vercel.json` (uses `CRON_SECRET`). Requires `RETRIEVER=supabase` plus embedding config.
-2. **Flow:** capture (signed-in chat correction or thumbs-down comment >= 5 chars, fire-and-forget) -> 30-minute delay -> batch processing (groups follow-ups per conversation, deduplicates at similarity >= 0.9, flags guideline conflicts) -> admin review at `/admin` -> top 3 relevant approved lessons injected into future answers (with lower priority than official guidelines and verified brand data).
+2. **Flow:** capture (signed-in Indonesian/English chat correction phrases or thumbs-down comment >= 5 chars, fire-and-forget) -> 30-minute delay -> batch processing (extracts up to 5 distinct lessons per conversation group with matching `sourceIndex` examples, deduplicates at similarity >= 0.9, flags guideline conflicts) -> admin review at `/admin` -> top 3 relevant approved lessons injected into future answers (with lower priority than official guidelines and verified brand data).
 3. **Privacy (what is stored vs never stored):**
    - Stored: PII-scrubbed question, answer excerpt, correction text, and a 64-char HMAC-SHA256 hash of the conversation id (`conv_hash`). Candidates are deleted after processing and purged after 30 days.
-   - Never stored: email, name, IP address, phone number, or raw conversation id (email is used only as an in-memory 20/day rate-limit key).
-4. **Managing lessons & capture toggle:** review, approve, edit & approve, reject, or disable lessons under **Self-Learning Agent** at `/admin` (or click **Process now** when candidates are queued). Admins can pause/resume new correction capture anytime with the **Correction capture** switch (stored in `app_settings`, default ON; pausing stops new rows in `learning_candidates` while thumbs-down analytics and already-approved lessons continue running). To permanently delete a lesson row, remove it from Supabase Table Editor -> `learned_lessons`. Changes invalidate cached answers within 5 minutes.
+   - Never stored: email, name, IP address, phone number, or raw conversation id (email is used only as a rate-limit key, 20/day).
+4. **Managing lessons & capture toggle:** review, approve, edit & approve, reject, or disable lessons under **Guided Learning Agent** at `/admin` (or click **Process now** when candidates are queued and older than 30 minutes). Admins can pause/resume new correction capture anytime with the **Correction capture** switch (stored in `app_settings`, default ON; pausing stops new rows in `learning_candidates` while thumbs-down analytics and already-approved lessons continue running). To permanently delete a lesson row, remove it from Supabase Table Editor -> `learned_lessons`. Changes invalidate cached answers within 5 minutes.
 5. **Testing override:** set `LEARNING_MIN_AGE_MS=0` locally (and restart) to process candidates immediately without waiting 30 minutes. Remove it after testing.
 
-### 10. Weekly mentor digest (optional)
+### 10. Weekly Team Leader digest (optional)
 
-Every **Sunday at 19:00 WIB** (12:00 UTC), Minerva sends each mentor a single weekly summary email covering their members' progress, items awaiting mentor review, overdue tasks, CTAs due in the next 7 days, items completed this week, and a per-member timeliness breakdown.
+Every **Sunday at 19:00 WIB** (12:00 UTC), Minerva sends each Team Leader a single weekly summary email covering their members' progress, items awaiting review, overdue tasks, CTAs due in the next 7 days, items completed this week, and a per-member timeliness breakdown.
 
 1. **Setup:** rerun `supabase/schema-cta.sql` in Supabase SQL Editor (adds `mentor_digest_prefs`, `mentor_digest_log`, and `cta_assignments.review_at`; safe to rerun). Requires Gmail notifications (`GMAIL_*`).
-2. **Cron wiring (Option B — 2 crons total):** `/api/cron/learning` runs daily at `0 12 * * *` (19:00 WIB) in `vercel.json`. Every day it processes self-learning candidates and purges digest log rows older than 90 days; on Sundays (WIB) it also sends the weekly mentor digest. A digest error never fails the learning job, and each mentor is claimed at most once per ISO week.
-3. **Scope:** each mentor receives CTAs they created (`ctas.created_by`). Admins receive an organization-wide overview grouped by mentor plus a compact team-wide member table; an admin who also created CTAs receives one combined email. Mentors with nothing to report are skipped.
-4. **Opt-out & preview:** enabled by default. Mentors can toggle it anytime under **Weekly Email Digest** at `/mentor` or click the signed **Unsubscribe** link in the email footer (POST-confirmed at `/mentor/digest`, no login required, never mutates on GET). Click **Send preview to me** at `/mentor` to send a sample digest immediately (max 3 per hour).
+2. **Cron wiring (Option B — 2 crons total):** `/api/cron/learning` runs daily at `0 12 * * *` (19:00 WIB) in `vercel.json`. Every day it processes Guided Learning candidates and purges digest log rows older than 90 days; on Sundays (WIB) it also sends the weekly Team Leader digest. A digest error never fails the learning job, and each recipient is claimed at most once per ISO week.
+3. **Scope:** each Team Leader receives CTAs they created (`ctas.created_by`). Admins receive an organization-wide overview plus a compact team-wide member table; an admin who also created CTAs receives one combined email. Team Leaders with nothing to report are skipped.
+4. **Opt-out & preview:** enabled by default. Team Leaders can toggle it anytime under **Weekly Email Digest** at `/mentor` or click the signed **Unsubscribe** link in the email footer (POST-confirmed at `/mentor/digest`, no login required, never mutates on GET). Click **Send preview to me** at `/mentor` to send a sample digest immediately (max 5 per hour).
 5. **Local testing:** trigger the cron route with `curl.exe -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/learning`. To bypass the Sunday check during local testing only, set `DIGEST_FORCE_DAY=1` and remove it afterwards.
 
 ---
