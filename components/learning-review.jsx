@@ -63,29 +63,29 @@ export function LearningReview({
   const wrapAction = (fn, onOk) =>
     fn
       ? async (formData) => {
-          let res;
-          try {
-            res = await fn(formData);
-          } catch {
-            setActionNotice({ ok: null, err: "Something went wrong. Please try again.", id: Date.now() });
-            return;
-          }
-          if (!res) return;
-          if (res.ok) {
-            let msg = learningOkText(res.lok);
-            if (res.lok === "processed" && msg) {
-              msg = `${msg} (${Number(res.lc) || 0} new, ${Number(res.lm) || 0} merged, ${Number(res.ld) || 0} discarded).`;
-            }
-            setActionNotice({ ok: msg, err: null, id: Date.now() });
-            onOk?.(res);
-          } else {
-            setActionNotice({
-              ok: null,
-              err: learningErrorText(res.le) || "Something went wrong. Please try again.",
-              id: Date.now(),
-            });
-          }
+        let res;
+        try {
+          res = await fn(formData);
+        } catch {
+          setActionNotice({ ok: null, err: "Something went wrong. Please try again.", id: Date.now() });
+          return;
         }
+        if (!res) return;
+        if (res.ok) {
+          let msg = learningOkText(res.lok);
+          if (res.lok === "processed" && msg) {
+            msg = `${msg} (${Number(res.lc) || 0} new, ${Number(res.lm) || 0} merged, ${Number(res.ld) || 0} discarded).`;
+          }
+          setActionNotice({ ok: msg, err: null, id: Date.now() });
+          onOk?.(res);
+        } else {
+          setActionNotice({
+            ok: null,
+            err: learningErrorText(res.le) || "Something went wrong. Please try again.",
+            id: Date.now(),
+          });
+        }
+      }
       : undefined;
 
   const effectiveOk = actionNotice ? actionNotice.ok : noticeOk;
@@ -109,12 +109,12 @@ export function LearningReview({
         : "No rejected or disabled lessons yet.";
 
   return (
-    <section className="admin-panel learning-panel" aria-label="Self-Learning Agent">
+    <section className="admin-panel learning-panel" aria-label="Guided Learning">
       <div className="admin-panel-head">
         <div className="portal-heading-with-tip">
-          <h2>Self-Learning Agent</h2>
+          <h2>Guided Learning Agent</h2>
           <InfoTip
-            label="About Self-Learning Agent"
+            label="About Guided Learning"
             text="Corrections from signed-in users are stored anonymously, distilled into short lessons, and applied to Minerva answers once approved by an admin."
           />
         </div>
