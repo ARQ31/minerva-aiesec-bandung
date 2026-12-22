@@ -33,12 +33,12 @@ const CTA_TEMPLATES = [
     id: "booklet",
     label: "Submit Booklet",
     title: "Submit Draft Booklet Induction",
-    description: "Upload your draft booklet to the team folder and share the document link for mentor review.",
+    description: "Upload your draft booklet to the team folder and share the document link for Team Leader review.",
   },
   {
     id: "checkin",
     label: "1-on-1 Check-in",
-    title: "Schedule 1-on-1 with Mentor",
+    title: "Schedule 1-on-1 with Team Leader",
     description: "Book a week-one check-in slot and prepare two topics you would like to discuss.",
   },
   {
@@ -853,7 +853,7 @@ export function MentorWorkspace({
                               const tip = isDone
                                 ? `${a.done_at ? `Completed: ${formatDue(a.done_at)}` : "Completed"}${doneLate ? " (late)" : ""}`
                                 : isReview
-                                  ? "Awaiting mentor review"
+                                  ? "Awaiting Team Leader review"
                                   : "Not completed yet";
                               return (
                                 <li

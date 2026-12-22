@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Your CTAs · Minerva", robots: { index: false, follow: false } };
 
 const SIGN_IN_ERRORS = {
-  not_allowed: "This email is not registered by a mentor yet. Ask your mentor to add your Google email.",
+  not_allowed: "This email is not registered by a Team Leader yet. Ask your Team Leader to add your Google email.",
   telegram: "Failed to prepare Telegram link. Please try again.",
 };
 
@@ -25,14 +25,14 @@ export default async function CtaPage({ searchParams }) {
   const navLinks = [
     { href: "/", label: "Chat" },
     { href: "/cta", label: "CTA" },
-    ...(viewer.isMentor ? [{ href: "/mentor", label: "Mentor" }] : []),
+    ...(viewer.isMentor ? [{ href: "/mentor", label: "Team Leader" }] : []),
     ...(viewer.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
   const shell = (children, email) => (
     <PortalShell
       title="Your CTAs"
-      subtitle="Track tasks from your mentor, open resource links, and enable Telegram reminders."
+      subtitle="Track tasks from your Team Leader, open resource links, and enable Telegram reminders."
       email={email}
       params={params}
       activeHref="/cta"
@@ -56,8 +56,8 @@ export default async function CtaPage({ searchParams }) {
           </p>
         )}
         <SignInCard
-          title="View CTAs from your mentor"
-          text="Sign in with the Google account registered by your mentor to view CTAs and enable Telegram reminders."
+          title="View CTAs from your Team Leader"
+          text="Sign in with the Google account registered by your Team Leader to view CTAs and enable Telegram reminders."
           next="/cta"
         />
       </>
@@ -101,7 +101,7 @@ export default async function CtaPage({ searchParams }) {
             Manage member CTAs in <a href="/mentor">/mentor</a>.
           </p>
         ) : (
-          <p>Email {viewer.email} is not registered yet. Ask your mentor to add it.</p>
+          <p>Email {viewer.email} is not registered yet. Ask your Team Leader to add it.</p>
         )}
       </NoticeCard>,
       viewer.email

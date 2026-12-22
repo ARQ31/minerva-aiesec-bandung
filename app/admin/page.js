@@ -34,7 +34,7 @@ const ALLOWED_DAYS = [7, 30, 90];
 
 const ERRORS = {
   not_allowed: "This Google account is not on the admin list.",
-  not_admin: "This account is not an admin. Members can open /cta, mentors can open /mentor.",
+  not_admin: "This account is not an admin. Members can open /cta, Team Leaders can open /mentor.",
   unverified_email: "Google email is not verified.",
   invalid_state: "Sign-in session expired. Please try again.",
   token_exchange_failed: "Google sign-in failed. Please try again.",
@@ -84,7 +84,7 @@ export default async function AdminPage({ searchParams }) {
       headerAction={action}
       links={[
         { href: "/", label: "Chat" },
-        { href: "/mentor", label: "Mentor" },
+        { href: "/mentor", label: "Team Leader" },
         { href: "/admin", label: "Admin" },
       ]}
     >

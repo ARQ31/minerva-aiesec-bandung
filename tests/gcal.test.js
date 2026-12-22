@@ -37,7 +37,7 @@ describe("buildCtaEvent", () => {
   it("explains clearly how probies finish the CTA, without emoji", () => {
     const d = buildCtaEvent(cta, ["a@gmail.com"], "https://minerva.test").description;
     expect(d).toContain("Thursday, November 26, 2026");
-    expect(d).toContain("MENTOR INSTRUCTIONS\nPelajari aturan logo");
+    expect(d).toContain("TEAM LEADER INSTRUCTIONS\nPelajari aturan logo");
     expect(d).toContain("REFERENCE DOCUMENT\nhttps://docs.example.com/bluebook");
     expect(d).toContain("HOW TO COMPLETE");
     expect(d).toContain("2. Open the Minerva CTA page: https://minerva.test/cta");

@@ -931,7 +931,7 @@ describe("CTA & Mentor server actions", () => {
     anonFd.set("name", "N");
     expect(await mentorModAnon.addNewieAction(anonFd)).toEqual({
       ok: false,
-      e: errorIndex("Mentors only."),
+      e: errorIndex("Team Leaders only."),
     });
     expect(unauth.revalidatePath).not.toHaveBeenCalled();
 

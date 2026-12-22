@@ -1350,7 +1350,7 @@ export default function Home() {
     if (authErr) {
       showToast(
         authErr === "not_allowed"
-          ? "This Google account is not registered as a member, mentor, or admin."
+          ? "This Google account is not registered as a member, Team Leader, or admin."
           : "Google sign-in failed. Please try again."
       );
       url.searchParams.delete("error");
@@ -1939,7 +1939,7 @@ export default function Home() {
       ...(viewer.isMentor
         ? [
           {
-            category: "Mentor Agent",
+            category: "Team Leader Agent",
             title: "Audit team CTA progress",
             prompt: "Check CTA progress for all members right now and list who still has open tasks.",
           },
@@ -2100,8 +2100,8 @@ export default function Home() {
               </Link>
             )}
             {viewer.authenticated && viewer.isMentor && (
-              <Link href="/mentor" className="island-nav-link" aria-label="Mentor Portal" title="Mentor">
-                <span>Mentor</span>
+              <Link href="/mentor" className="island-nav-link" aria-label="Team Leader Portal" title="Team Leader">
+                <span>Team Leader</span>
               </Link>
             )}
             {viewer.authenticated && viewer.isAdmin && (

@@ -25,7 +25,7 @@ import {
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Team Leader Workspace", robots: { index: false, follow: false } };
 
-const SIGN_IN_ERRORS = { not_allowed: "This Google account is not registered as a mentor." };
+const SIGN_IN_ERRORS = { not_allowed: "This Google account is not registered as a Team Leader." };
 
 export default async function MentorPage({ searchParams }) {
   const params = await searchParams;
@@ -41,7 +41,7 @@ export default async function MentorPage({ searchParams }) {
       activeHref="/mentor"
       links={[
         { href: "/", label: "Chat" },
-        { href: "/mentor", label: "Mentor" },
+        { href: "/mentor", label: "Team Leader" },
         ...(viewer.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
       ]}
     >
@@ -56,13 +56,13 @@ export default async function MentorPage({ searchParams }) {
     return shell(
       <>
         {SIGN_IN_ERRORS[params?.error] && <p className="portal-notice portal-err">{SIGN_IN_ERRORS[params.error]}</p>}
-        <SignInCard title="Sign in as mentor" text="This page is for mentors assigning CTAs to team members." next="/mentor" />
+        <SignInCard title="Sign in as Team Leader" text="This page is for Team Leaders assigning CTAs to team members." next="/mentor" />
       </>
     );
   }
   if (!viewer.isMentor) {
     return shell(
-      <NoticeCard title="Not a mentor account">
+      <NoticeCard title="Not a Team Leader account">
         <p>This account is not registered as a mentor. {viewer.newie ? <>Your CTAs are on <a href="/cta">/cta</a>.</> : null}</p>
       </NoticeCard>,
       viewer.email

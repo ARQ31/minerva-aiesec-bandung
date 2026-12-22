@@ -687,7 +687,7 @@ describe("Mentor actions: toggle & preview rate limit", () => {
 
   it("rejects non-mentors for setWeeklyDigestPref and mentor actions", async () => {
     const res = await setWeeklyDigestPref({ isMentor: false }, false, { digestStore: makeMemoryDigestStore() });
-    expect(res).toEqual({ ok: false, error: "Mentors only." });
+    expect(res).toEqual({ ok: false, error: "Team Leaders only." });
 
     mockCookiesGet.mockReturnValue(undefined);
     const fd = new FormData();

@@ -153,7 +153,7 @@ describe("Portal UI SSR rendering contracts", () => {
         previewCtas: [{ id: "c1", title: "Preview Task", description: "Check desc", link: "https://c.com", due_at: "2030-01-11T10:00:00Z" }],
       })
     );
-    expect(previewHtml).toContain("Mentor Preview Mode");
+    expect(previewHtml).toContain("Team Leader Preview Mode");
     expect(previewHtml).toContain("Preview Task");
     expect(previewHtml).not.toContain("Mark as done");
   });

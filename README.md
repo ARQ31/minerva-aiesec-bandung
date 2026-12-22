@@ -38,13 +38,13 @@ flowchart LR
   subgraph Roles["Who Uses Minerva"]
     A("Admins")
     M("Team Members")
-    L("Mentors & Team Leaders")
+    L("Team Leaders")
   end
 
   subgraph Spaces["Where They Go"]
     Admin("Knowledge & Feedback Panel")
     Chat("AI Brand Chat, Brand Kit & Tasks")
-    Tasks("Mentor Portal & Team Tracking")
+    Tasks("Team Leader Portal & Team Tracking")
   end
 
   subgraph Connected["What Powers It"]
@@ -88,10 +88,10 @@ flowchart LR
 - **Google Docs Raw Material (signed-in users):** creates formatted AIESEC in Bandung Raw Material docs (`lib/templates/raw-material-template.docx`, converted via Drive v3, with confirmation before creating) and reviews pasted Google Docs links against brand rules.
 - **Onboarding journey:** 4 self-paced modules (colors, logo, products, approval) with interactive quizzes; progress is saved in the **History** drawer.
 - **Chat history:** saved privately in your browser (**History** drawer, **New Chat**); keeps up to 12 recent messages (6 turns) for follow-up context.
-- **My Tasks (`/cta`):** view mentor-assigned tasks, mark them done (or submit for mentor review on Drive-tracked tasks), add extra Google Drive upload emails, and connect Telegram for reminders. With Google Calendar sync on, every task also appears on your calendar (30-minute slot ending at the deadline).
+- **My Tasks (`/cta`):** view Team Leader-assigned tasks, mark them done (or submit for Team Leader review on Drive-tracked tasks), add extra Google Drive upload emails, and connect Telegram for reminders. With Google Calendar sync on, every task also appears on your calendar (30-minute slot ending at the deadline).
 - **Brand Kit (`/brand-kit`):** one-click copy for all 10 BlueBook/AIDN colors, AIDN initiative gradients, Bandung local pairs (`Organizational Branding` & `Loud & Proud / LnP` from `Parahyangan Essence v24.1`), Lato + Raleway font specimen, logo clearspace (`1/7 L, 1 W` / `1/3 L, 1/4 W`) & Do's/Don'ts, product glossary, and 3-tier PIC contacts.
 
-**For Team Leaders / mentors (`/mentor`, `/mentor/digest`, and Chat)**:
+**For Team Leaders (`/mentor`, `/mentor/digest`, and Chat)**:
 - **Ask-First Action Assistant:** tell Minerva in plain words what you need (for example, *"Create a Review Booklet CTA for Zabalata due Friday 17:00"* or *"Remind members with open CTAs"*). Minerva prepares a preview card first — nothing is saved or sent until you click **Confirm**.
 - Web portal at `/mentor`: register team members, create and edit tasks with deadlines, check Google Drive raw material/output progress, and send manual nudges.
 - **Weekly Email Digest (`/mentor` & `/mentor/digest`):** automatic Sunday 19:00 WIB summary email with plain status labels, Team Leader terminology, an opt-out toggle, and one-click preview (**Send preview to me**, max 5 per hour).
@@ -198,13 +198,13 @@ Under the hood, each preview card carries a signed 15-minute HMAC-SHA256 token (
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#00C16E", "edgeLabelBackground": "#0F172A", "tertiaryTextColor": "#F8FAFC"}, "flowchart": {"curve": "linear", "nodeSpacing": 34, "rankSpacing": 46, "padding": 16}}}%%
 flowchart TD
-  NewTask(["1. Mentor assigns a new task"]) --> Cal("Synced to Google Calendar (plus manual Nudge anytime)")
+  NewTask(["1. Team Leader assigns a new task"]) --> Cal("Synced to Google Calendar (plus manual Nudge anytime)")
   Cal --> Upload("2. Member creates Raw Material & uploads work to Google Drive")
   Upload --> Morning(["3. Every morning at 08:00 WIB: Check tasks & Drive folders"])
   Morning --> Done{"Work found on Drive or Done?"}
-  Done -- "Yes" --> Review("4. Marked Awaiting Review; Mentor confirms Done")
+  Done -- "Yes" --> Review("4. Marked Awaiting Review; Team Leader confirms Done")
   Done -- "Not yet" --> Remind("4. Reminder sent on Telegram & Gmail")
-  Review --> Sunday(["Every Sunday 19:00 WIB: Weekly summary emailed to Mentors"])
+  Review --> Sunday(["Every Sunday 19:00 WIB: Weekly summary emailed to Team Leaders"])
   Remind --> Sunday
 
   classDef orangeStart fill:#F48924,stroke:#BF6612,stroke-width:2px,color:#0B1526,font-weight:bold
@@ -259,7 +259,7 @@ flowchart TD
 │   ├── templates/                 # raw-material-template.docx for Google Docs conversion
 │   ├── brand-data.js, logo-rules.js   # Verified brand data (single source of truth)
 │   ├── chat-engine.js             # Widget payloads + built-in fallback answers
-│   ├── admin-auth.js              # Google OAuth, sessions, roles (admin/mentor/member)
+│   ├── admin-auth.js              # Google OAuth, sessions, roles (admin/team leader/member)
 │   ├── telegram.js, notify.js     # Telegram bot client + multi-channel notifier
 │   └── ...                        # Rate limit, history, onboarding, design review, Drive, GCal, GDocs
 ├── components/                    # Widgets, history drawer, feature-settings toggle, portal workspaces & shells
@@ -348,10 +348,10 @@ All variables are in `.env.example` with comments. Secrets stay on the server; n
 | `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | Google OAuth client (web) |
 | `ADMIN_SESSION_SECRET` | Random, 32+ characters |
 | `APP_URL` | `http://localhost:3000` locally, `https://your-domain` in production |
-| `ADMIN_EMAILS` | Admins (`/admin`). Admins are mentors too |
-| `MENTOR_EMAILS` | Mentors (`/mentor`) |
+| `ADMIN_EMAILS` | Admins (`/admin`). Admins are Team Leaders too |
+| `MENTOR_EMAILS` | Team Leaders (`/mentor`) |
 
-Members are not set here: a mentor registers them at `/mentor`.
+Members are not set here: a Team Leader registers them at `/mentor`.
 
 ### CTA reminders, WhatsApp, Drive
 
@@ -395,16 +395,16 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 3. **Project Settings → API**: copy the Project URL into `SUPABASE_URL` and the secret / `service_role` key into `SUPABASE_SERVICE_ROLE_KEY`. Do **not** use the anon/publishable key.
 4. Load the knowledge base (see [Updating the AI's knowledge](#updating-the-ais-knowledge)) and set `RETRIEVER=supabase`.
 
-### 2. Google sign-in (admin, mentor, member)
+### 2. Google sign-in (admin, Team Leader, member)
 
 1. console.cloud.google.com → create a project.
-2. **OAuth consent screen / Google Auth Platform**: app name, support email, audience **External**. While the app is in *Testing*, add every admin, mentor **and member** email under **Test users**, or Google blocks their login.
+2. **OAuth consent screen / Google Auth Platform**: app name, support email, audience **External**. While the app is in *Testing*, add every admin, Team Leader **and member** email under **Test users**, or Google blocks their login.
 3. **Credentials → Create OAuth client ID → Web application**:
    - Authorized JavaScript origin: `http://localhost:3000`
    - Authorized redirect URI: `http://localhost:3000/api/auth/callback` (must match `APP_URL` exactly)
 4. Set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `ADMIN_SESSION_SECRET`, `APP_URL`, `ADMIN_EMAILS` (and `MENTOR_EMAILS`).
 
-Roles: `ADMIN_EMAILS` → `/admin` (+ mentor), `MENTOR_EMAILS` → `/mentor`, members registered at `/mentor` → `/cta`. One account may be mentor and member at the same time (handy for testing).
+Roles: `ADMIN_EMAILS` → `/admin` (+ Team Leader), `MENTOR_EMAILS` → `/mentor`, members registered at `/mentor` → `/cta`. One account may be Team Leader and member at the same time (handy for testing).
 
 ### 3. Telegram bot (CTA reminders)
 
@@ -440,7 +440,7 @@ Calendar errors never block a CTA: the CTA and notifications still go out and th
 
 ### 7. Google Docs Raw Material (optional)
 
-Signed-in members, mentors, and admins can generate formatted AIESEC in Bandung Raw Material Google Docs (`propose_create_raw_material`, via HITL confirmation) and paste existing Google Docs links for Minerva to review (`read_raw_material_doc`).
+Signed-in members, Team Leaders, and admins can generate formatted AIESEC in Bandung Raw Material Google Docs (`propose_create_raw_material`, via HITL confirmation) and paste existing Google Docs links for Minerva to review (`read_raw_material_doc`).
 
 1. Same Google Cloud project → **APIs & Services → Library**: enable **Google Drive API** and **Google Docs API**.
 2. Issue a new `GMAIL_REFRESH_TOKEN` with all 4 scopes: `https://www.googleapis.com/auth/gmail.send`, `https://www.googleapis.com/auth/calendar.events`, `https://www.googleapis.com/auth/drive.file`, and `https://www.googleapis.com/auth/documents.readonly`.
@@ -465,21 +465,21 @@ Minerva can check a CTA's Drive folder to see whether each member uploaded a **r
 | :--- | :--- |
 | Rawmat | Google Doc / `.docx`, or a PDF or file whose name contains `rawmat`, `raw material` or `brief` |
 | Output | Images, videos, Google Slides, other PDFs, or names with `feeds`, `reels`, `story`, `carousel`, `final`, `output`, `design` |
-| Design link | Drive shortcuts, `.url` files, or names with `figma` / `canva` (counted as output; the mentor opens it) |
+| Design link | Drive shortcuts, `.url` files, or names with `figma` / `canva` (counted as output; the Team Leader opens it) |
 
-**Who a file belongs to** (in this order): only one member on the CTA → theirs; uploaded with the member's login email or one of their extra emails → sure; rawmat `EMAIL` matches → sure, rawmat `RESPONSIBLE NAME` matches → *estimated* (a guess); files uploaded by the same account as that rawmat → same owner; member name in the file or subfolder name → *estimated*. Files nobody matches are listed for the mentor.
+**Who a file belongs to** (in this order): only one member on the CTA → theirs; uploaded with the member's login email or one of their extra emails → sure; rawmat `EMAIL` matches → sure, rawmat `RESPONSIBLE NAME` matches → *estimated* (a guess); files uploaded by the same account as that rawmat → same owner; member name in the file or subfolder name → *estimated*. Files nobody matches are listed for the Team Leader.
 
-Members who upload with another Google account (e.g. their AIESEC email) add it under `/cta` → **Google Drive Upload Emails**, or the mentor adds it when editing the member (max 5).
+Members who upload with another Google account (e.g. their AIESEC email) add it under `/cta` → **Google Drive Upload Emails**, or the Team Leader adds it when editing the member (max 5).
 
 **Statuses and when Minerva checks**
 
-- Output found → assignment becomes **`review` (Awaiting mentor review)** and the CTA creator gets one email. The mentor clicks Done or Return on the member chip at `/mentor`. After returning, only files changed later move it to review again.
+- Output found → assignment becomes **`review` (Awaiting Team Leader review)** and the CTA creator gets one email. The Team Leader clicks Done or Return on the member chip at `/mentor`. After returning, only files changed later move it to review again.
 - Rawmat but no output → noted; output without rawmat → noted as *freestyle* (never blocks).
-- The daily job checks tracked CTAs at **H-1 and on the deadline day**. Without output, the member's reminder includes the folder link and each mentor gets **one digest email** listing who isn't done. Each email goes out once per member per day-kind.
-- **Check now** on the CTA at `/mentor` checks right away. Mentors can also ask in chat ("check CTA progress for Feeds LFYI"): the `check_cta_progress` tool.
-- On a tracked CTA, a member's **Mark as done** button becomes **Request mentor review** (status `review`).
+- The daily job checks tracked CTAs at **H-1 and on the deadline day**. Without output, the member's reminder includes the folder link and each Team Leader gets **one digest email** listing who isn't done. Each email goes out once per member per day-kind.
+- **Check now** on the CTA at `/mentor` checks right away. Team Leaders can also ask in chat ("check CTA progress for Feeds LFYI"): the `check_cta_progress` tool.
+- On a tracked CTA, a member's **Mark as done** button becomes **Request Team Leader review** (status `review`).
 
-Mentor emails need Gmail notifications (`GMAIL_*`). Without Gmail, the results still show at `/mentor`.
+Team Leader emails need Gmail notifications (`GMAIL_*`). Without Gmail, the results still show at `/mentor`.
 
 ### 9. Guided Learning Agent (optional)
 
@@ -578,7 +578,7 @@ Colors, product names, logo rules, the approval flow and PIC roles are in `lib/b
 | Task | How |
 | :--- | :--- |
 | Add/remove an admin | Edit `ADMIN_EMAILS`, restart. Removal takes effect immediately |
-| Add/remove a mentor | Edit `MENTOR_EMAILS`, restart |
+| Add/remove a Team Leader | Edit `MENTOR_EMAILS`, restart |
 | Add/remove a member | `/mentor` → **Members** (also add the email as Google *Test user* while the OAuth app is in Testing) |
 | Give a CTA | `/mentor` → **Create CTA**: title, deadline (WIB), members. Connected members get a Telegram message immediately |
 | Track a CTA in Drive | In the CTA form → select the Drive folder under Sub-functional → Product → content folder (see [setup](#8-cta-progress-tracking-via-google-drive-optional)) |

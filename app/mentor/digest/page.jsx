@@ -21,10 +21,10 @@ export default async function MentorDigestUnsubscribePage({ searchParams }) {
   if (status === "done") {
     content = (
       <NoticeCard title="Unsubscribed from weekly digest">
-        <p>You will no longer receive weekly CTA summary emails. You can re-enable them anytime on the Mentor Workspace.</p>
+        <p>You will no longer receive weekly CTA summary emails. You can re-enable them anytime on the Team Leader Workspace.</p>
         <p style={{ marginTop: 14 }}>
           <Link href="/mentor" className="portal-btn portal-btn-primary">
-            Open Mentor Workspace
+            Open Team Leader Workspace
           </Link>
         </p>
       </NoticeCard>
@@ -32,7 +32,7 @@ export default async function MentorDigestUnsubscribePage({ searchParams }) {
   } else if (status === "error") {
     content = (
       <NoticeCard title="Unable to update preferences">
-        <p>Something went wrong while updating your digest preference. Please try again later or manage it in the Mentor Workspace.</p>
+        <p>Something went wrong while updating your digest preference. Please try again later or manage it in the Team Leader Workspace.</p>
       </NoticeCard>
     );
   } else {
@@ -43,7 +43,7 @@ export default async function MentorDigestUnsubscribePage({ searchParams }) {
           <p>This unsubscribe link is invalid or has expired. You can manage your weekly digest preference anytime at /mentor.</p>
           <p style={{ marginTop: 14 }}>
             <Link href="/mentor" className="portal-btn portal-btn-secondary">
-              Go to Mentor Workspace
+              Go to Team Leader Workspace
             </Link>
           </p>
         </NoticeCard>
@@ -68,7 +68,7 @@ export default async function MentorDigestUnsubscribePage({ searchParams }) {
   return (
     <PortalShell
       title="Weekly Digest Preferences"
-      subtitle="Manage your Minerva weekly mentor email digest."
+      subtitle="Manage your Minerva weekly Team Leader email digest."
       links={[
         { href: "/", label: "Chat" },
         { href: "/mentor", label: "Mentor" },

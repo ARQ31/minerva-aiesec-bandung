@@ -37,7 +37,7 @@ function PreviewList({ previewCtas = [], nowMs }) {
       <div className="cta-preview-banner">
         <Eye size={16} weight="regular" aria-hidden="true" />
         <span>
-          <strong>Mentor Preview Mode</strong>: Showing active CTAs as seen by members. To manage tasks or edit the member roster, go to{" "}
+          <strong>Team Leader Preview Mode</strong>: Showing active CTAs as seen by members. To manage tasks or edit the member roster, go to{" "}
           <Link href="/mentor">/mentor</Link>.
         </span>
       </div>
@@ -242,7 +242,7 @@ export function CtaWorkspace({
                 label="About Onboarding Progress"
                 text={
                   counts.total === 0
-                    ? "No tasks assigned by your mentor yet."
+                    ? "No tasks assigned by your Team Leader yet."
                     : counts.done === counts.total
                       ? "All current tasks have been completed."
                       : `${counts.open} task${counts.open > 1 ? "s" : ""} waiting to be completed.`
@@ -268,7 +268,7 @@ export function CtaWorkspace({
             </span>
             {counts.review > 0 && (
               <span className="cta-stat-pill">
-                <strong>{counts.review}</strong> awaiting mentor review
+                <strong>{counts.review}</strong> awaiting Team Leader review
               </span>
             )}
             <span className="cta-stat-pill is-done">
@@ -394,7 +394,7 @@ export function CtaWorkspace({
           <div className="portal-empty-state">
             <p>
               {counts.total === 0
-                ? "No CTAs from your mentor yet."
+                ? "No CTAs from your Team Leader yet."
                 : filter === "open"
                   ? "You have completed all open tasks."
                   : "No tasks match this filter."}
@@ -433,7 +433,7 @@ export function CtaWorkspace({
                       </h3>
                       {isReview && (
                         <span className="mentor-status-badge is-soon">
-                          Awaiting mentor review
+                          Awaiting Team Leader review
                         </span>
                       )}
                     </div>
@@ -524,7 +524,7 @@ export function CtaWorkspace({
                       <form action={wrapAction(markDoneAction)}>
                         <input type="hidden" name="id" value={a.id} />
                         <ActionButton
-                          label={tracked ? "Request mentor review" : "Mark as done"}
+                          label={tracked ? "Request Team Leader review" : "Mark as done"}
                           pendingLabel="Saving..."
                           icon={<Check size={14} weight="bold" aria-hidden="true" />}
                           className="portal-btn portal-btn-primary"

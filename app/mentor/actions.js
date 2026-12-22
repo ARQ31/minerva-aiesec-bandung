@@ -37,7 +37,7 @@ function done(res, okKey, extra = {}) {
 }
 
 async function guard(v) {
-  if (!v.isMentor) return { ok: false, e: errorIndex("Mentors only.") };
+  if (!v.isMentor) return { ok: false, e: errorIndex("Team Leaders only.") };
   if (!(await rateLimit(`mentor:${v.email}`, { limit: 30 })).ok) return { ok: false, e: 0 };
   return null;
 }

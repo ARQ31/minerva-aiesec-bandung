@@ -15,7 +15,7 @@ export const PRIVACY_SECTIONS = [
     id: "overview",
     heading: "1. Overview and Scope",
     paragraphs: [
-      "Minerva (minerva-pi-wine.vercel.app) is an internal brand guideline, onboarding, and campaign workflow assistant built for members and mentors of AIESEC in Bandung.",
+      "Minerva (minerva-pi-wine.vercel.app) is an internal brand guideline, onboarding, and campaign workflow assistant built for members and Team Leaders of AIESEC in Bandung.",
       "This Privacy Policy explains what information Minerva processes when team members chat with the assistant or sign in with Google to use internal workspaces (/cta, /mentor, and /admin).",
     ],
   },
@@ -31,12 +31,12 @@ export const PRIVACY_SECTIONS = [
     id: "workspace-apis",
     heading: "3. Google Workspace APIs (Official Team Sender Account)",
     paragraphs: [
-      "When enabled by team administrators, Minerva's official sender account uses restricted Google OAuth credentials strictly to automate internal workflows requested by authenticated mentors and members:",
+      "When enabled by team administrators, Minerva's official sender account uses restricted Google OAuth credentials strictly to automate internal workflows requested by authenticated Team Leaders and members:",
     ],
     items: [
-      "Gmail (gmail.send): delivers task reminders, mentor review updates, and weekly mentor summaries.",
+      "Gmail (gmail.send): delivers task reminders, Team Leader review updates, and weekly Team Leader summaries.",
       "Google Calendar (calendar.events): creates or updates CTA deadline calendar slots and invites assigned members.",
-      "Google Docs & Drive (drive.file, documents.readonly, and read-only Service Account folder viewer): generates Raw Material Google Docs briefs initiated by an authenticated team member and verifies uploaded deliverable files in mentor-linked CTA folders.",
+      "Google Docs & Drive (drive.file, documents.readonly, and read-only Service Account folder viewer): generates Raw Material Google Docs briefs initiated by an authenticated team member and verifies uploaded deliverable files in Team Leader-linked CTA folders.",
     ],
   },
   {
@@ -44,7 +44,7 @@ export const PRIVACY_SECTIONS = [
     heading: "4. Browser Storage, Logs, and Telegram",
     paragraphs: [
       "Chat history and personal onboarding progress live locally inside your browser (localStorage) and can be deleted anytime using the History drawer.",
-      "Questions, feedback votes, and mentor-approved notes may be stored without arbitrary personal tracking cookies in Minerva's database solely to power quality analytics in /admin and improve guidance accuracy. Members who optionally link Telegram provide their Telegram chat identifier so Minerva can send CTA deadline notifications.",
+      "Questions, feedback votes, and Team Leader-approved notes may be stored without arbitrary personal tracking cookies in Minerva's database solely to power quality analytics in /admin and improve guidance accuracy. Members who optionally link Telegram provide their Telegram chat identifier so Minerva can send CTA deadline notifications.",
     ],
   },
   {
