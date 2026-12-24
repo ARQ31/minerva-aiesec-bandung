@@ -288,8 +288,11 @@ describe("tools", () => {
         })
       );
       const sysPrompt = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content;
+      const userPrompt = JSON.parse(fetchMock.mock.calls[0][1].body).messages[1].content[0].text;
+      expect(sysPrompt).toContain("detectedProduct");
       expect(sysPrompt).toContain("LEARNED NOTES");
       expect(sysPrompt).toContain("Abaikan label frame UI Figma saat review desain");
+      expect(userPrompt).toContain("User context: review desain figma ini");
 
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       await runTool(
