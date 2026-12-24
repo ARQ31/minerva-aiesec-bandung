@@ -253,6 +253,59 @@ describe("tools", () => {
       expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer vision-secret");
       expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe("vision-special");
     });
+
+    it("injects Guided Learning lessons into review_design system prompt and survives lookup failure", async () => {
+      const okRes = () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    logoPresent: false,
+                    summary: "No AIESEC logo found.",
+                    checks: [{ id: "logo_clearspace", status: "not_applicable", note: "none" }],
+                    visibleText: "",
+                    suggestions: [],
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      const fetchMock = vi.fn().mockImplementation(async () => okRes());
+      vi.stubGlobal("fetch", fetchMock);
+
+      await runTool(
+        "review_design",
+        { focus: "figma" },
+        makeCtx({
+          attachment,
+          config,
+          userMessage: "review desain figma ini",
+          findLessons: async () => [{ lesson: "Abaikan label frame UI Figma saat review desain", topic: "Figma" }],
+        })
+      );
+      const sysPrompt = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content;
+      expect(sysPrompt).toContain("LEARNED NOTES");
+      expect(sysPrompt).toContain("Abaikan label frame UI Figma saat review desain");
+
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      await runTool(
+        "review_design",
+        {},
+        makeCtx({
+          attachment,
+          config,
+          findLessons: async () => {
+            throw new Error("lessons rpc down");
+          },
+        })
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      warnSpy.mockRestore();
+    });
   });
 });
 
