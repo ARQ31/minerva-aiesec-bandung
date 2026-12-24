@@ -218,6 +218,41 @@ describe("tools", () => {
       );
       await expect(runTool("review_design", {}, makeCtx({ attachment, config }))).rejects.toThrow(/JSON/);
     });
+
+    it("uses separate vision provider baseUrl and apiKey when configured", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    logoPresent: true,
+                    summary: "Looks good.",
+                    checks: [{ id: "logo_clearspace", status: "pass", note: "ok" }],
+                    visibleText: "",
+                    suggestions: [],
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 }
+        )
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      const sepConfig = {
+        ...config,
+        visionBaseUrl: "http://vision.test/v1",
+        visionApiKey: "vision-secret",
+        visionModel: "vision-special",
+        visionApi: "chat",
+      };
+      await runTool("review_design", {}, makeCtx({ attachment, config: sepConfig }));
+      expect(fetchMock.mock.calls[0][0]).toBe("http://vision.test/v1/chat/completions");
+      expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer vision-secret");
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe("vision-special");
+    });
   });
 });
 
