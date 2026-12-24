@@ -199,6 +199,7 @@ describe("tools", () => {
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
       expect(body.model).toBe("vision-model");
+      expect(body.max_tokens).toBe(4000);
       expect(body.response_format).toEqual({ type: "json_object" });
       expect(body.messages[1].content[1].image_url.url).toBe(PNG);
       expect(r.review.checks.length).toBe(2);
