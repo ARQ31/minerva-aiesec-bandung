@@ -329,7 +329,6 @@ describe("handleTelegramChatMessage", () => {
     expect(mockRunAgent.mock.calls[0][0].history).toEqual([
       { role: "assistant", content: "Earlier bot tip" },
     ]);
-    expect(mockCaptureCorrection).toHaveBeenCalledTimes(1);
 
     const logArg = mockLogChat.mock.calls[0][0];
     expect(logArg.source).toBe("telegram");

@@ -27,7 +27,6 @@ import { buildLogEntry, safeLogChat } from "../../../lib/store";
 import { readJsonBody, isSameOriginRequest } from "../../../lib/http";
 import { SESSION_COOKIE, readCookie } from "../../../lib/admin-auth";
 import { getViewer } from "../../../lib/cta/service";
-import { captureCorrection } from "../../../lib/learning/capture";
 import { getLearningStore } from "../../../lib/learning/store";
 import { getKbUploadStore } from "../../../lib/kb/upload-store";
 import { isImageUploadEnabled } from "../../../lib/app-settings";
@@ -193,7 +192,7 @@ function handleReplayStream({ message, cachedAnswer = null, fallbackReason = "no
 
 // Streams an agent answer as SSE: step* (tool calls), meta, token*, widget?, done.
 // If the agent fails before any text is sent, the local fallback answers.
-function handleAgentStream({ message, history, progress, attachment, viewer = null, agentConfig, cacheKey, startedAt = Date.now() }) {
+function handleAgentStream({ message, history, progress, attachment, viewer = null, conversationId = null, agentConfig, cacheKey, startedAt = Date.now() }) {
   const upstream = new AbortController();
   let clientGone = false;
   let timedOut = false;
@@ -234,6 +233,7 @@ function handleAgentStream({ message, history, progress, attachment, viewer = nu
           progress,
           attachment,
           viewer,
+          conversationId,
           config: agentConfig,
           signal: upstream.signal,
           onToken: emit,
@@ -306,7 +306,7 @@ function handleAgentStream({ message, history, progress, attachment, viewer = nu
 }
 
 // Non-streaming agent answer as JSON.
-async function handleAgentJson({ message, history, progress, attachment, viewer = null, agentConfig, cacheKey, startedAt = Date.now() }) {
+async function handleAgentJson({ message, history, progress, attachment, viewer = null, conversationId = null, agentConfig, cacheKey, startedAt = Date.now() }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), agentConfig.timeoutMs);
   try {
@@ -316,6 +316,7 @@ async function handleAgentJson({ message, history, progress, attachment, viewer 
       progress,
       attachment,
       viewer,
+      conversationId,
       config: agentConfig,
       signal: controller.signal,
     });
@@ -472,9 +473,7 @@ export async function POST(request) {
     // never cached (Phase 2 sends `history`).
     const history = sanitizeHistory(body.history);
     const progress = sanitizeProgress(body.progress);
-    captureCorrection({ viewer, message, history, conversationId: body.conversationId }).catch((err) =>
-      console.warn("[Learning] capture failed:", err.message)
-    );
+    const conversationId = typeof body.conversationId === "string" ? body.conversationId : null;
     const hasHistory = history.length > 0;
     // Agent answers are cached per model + prompt/tool version + approved lessons
     // version, so changing the prompt or approving/disabling lessons refreshes cache.
@@ -527,9 +526,9 @@ export async function POST(request) {
 
     const startedAt = Date.now();
     if (requestStream === true) {
-      return handleAgentStream({ message, history, progress, attachment, viewer, agentConfig, cacheKey, startedAt });
+      return handleAgentStream({ message, history, progress, attachment, viewer, conversationId, agentConfig, cacheKey, startedAt });
     }
-    return handleAgentJson({ message, history, progress, attachment, viewer, agentConfig, cacheKey, startedAt });
+    return handleAgentJson({ message, history, progress, attachment, viewer, conversationId, agentConfig, cacheKey, startedAt });
   } catch (error) {
     console.error("API Chat route error:", error);
     return NextResponse.json(

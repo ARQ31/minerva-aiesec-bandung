@@ -20,6 +20,7 @@ import { GET as cronLearningGet } from "../app/api/cron/learning/route";
 import { findLessons } from "../lib/learning/retrieve";
 import { agentCacheKey } from "../lib/agent/cache-key";
 import { runAgent } from "../lib/agent/run-agent";
+import { getToolDefinitions, TOOL_DEFINITIONS, runTool } from "../lib/agent/tools";
 
 describe("lib/learning/logic", () => {
   describe("looksLikeCorrection", () => {
@@ -391,6 +392,57 @@ describe("lib/learning/capture", () => {
     expect(saved[0].origin).toBe("thumbs");
     expect(saved[0].conv_hash).toBeNull();
     expect(JSON.stringify(saved[0])).not.toContain(email);
+  });
+
+  it("record_correction tool is gated to signed-in follow-ups, captures slang without regex, and respects capture toggle", async () => {
+    expect(TOOL_DEFINITIONS.some((t) => t.function.name === "record_correction")).toBe(false);
+    expect(getToolDefinitions(null, { includeCorrection: true }).some((t) => t.function.name === "record_correction")).toBe(false);
+    expect(getToolDefinitions({ email: "u@aiesec.or.id" }, { includeCorrection: false }).some((t) => t.function.name === "record_correction")).toBe(false);
+    expect(getToolDefinitions({ email: "u@aiesec.or.id" }, { includeCorrection: true }).some((t) => t.function.name === "record_correction")).toBe(true);
+
+    const saved = [];
+    const learningStore = {
+      isCaptureEnabled: vi.fn(async () => true),
+      addCandidate: vi.fn(async (row) => saved.push(row)),
+    };
+    const history = [
+      { role: "user", content: "Warna Loud & Proud apa?" },
+      { role: "assistant", content: "Biru dan putih." },
+    ];
+    const ctx = {
+      viewer: { email: `tool-${Date.now()}@aiesec.or.id` },
+      userMessage: "lah loud & proud itu merah dan biru dawg",
+      history,
+      conversationId: "c_tooltest1234",
+      learningStore,
+      uncacheable: false,
+      correctionRecorded: false,
+    };
+
+    const r1 = await runTool("record_correction", { correction: "Loud & Proud uses red and blue" }, ctx);
+    expect(r1).toEqual({ queued: true });
+    expect(ctx.correctionRecorded).toBe(true);
+    expect(ctx.uncacheable).toBe(true);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].correction).toContain("merah dan biru");
+
+    // Second call in the same turn is a no-op.
+    const r2 = await runTool("record_correction", { correction: "duplicate" }, ctx);
+    expect(r2).toEqual({ queued: true, alreadyRecorded: true });
+    expect(saved).toHaveLength(1);
+
+    // Paused toggle returns queued: false cleanly.
+    const pausedStore = {
+      isCaptureEnabled: vi.fn(async () => false),
+      addCandidate: vi.fn(),
+    };
+    const r3 = await runTool(
+      "record_correction",
+      { correction: "test" },
+      { ...ctx, correctionRecorded: false, learningStore: pausedStore }
+    );
+    expect(r3).toEqual({ queued: false, reason: "capture_paused" });
+    expect(pausedStore.addCandidate).not.toHaveBeenCalled();
   });
 
   it("skips chat and thumbs capture when store.isCaptureEnabled returns false", async () => {
